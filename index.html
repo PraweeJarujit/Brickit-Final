@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>BRICKIT - Modular Sustainable Furniture</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&family=Spline+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="/shared.js"></script> 
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#19e619",
+                        "primary-dark": "#15c215",
+                        "secondary": "#e7f3e7", 
+                        "background-light": "#f8fcf8",
+                        "background-dark": "#112111",
+                        "text-main": "#0e1b0e",
+                        "text-muted": "#4e974e",
+                    },
+                    fontFamily: {
+                        "display": ["Spline Sans", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-main dark:text-white font-display antialiased selection:bg-primary selection:text-black">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+    
+    <header class="sticky top-0 z-50 w-full bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm border-b border-secondary dark:border-gray-800">
+        <div class="layout-container flex h-full grow flex-col max-w-[1280px] mx-auto w-full">
+            <div class="px-5 md:px-10 lg:px-20 py-3 flex items-center justify-between whitespace-nowrap">
+                <a href="/" class="flex items-center gap-3 text-text-main dark:text-white hover:opacity-80 transition-opacity">
+                    <div class="size-8 flex items-center justify-center text-primary">
+                        <svg fill="currentColor" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold leading-tight tracking-[-0.015em] select-none">BRICKIT</h2>
+                </a>
+                <div class="hidden md:flex flex-1 justify-center gap-8">
+                    <nav class="flex items-center gap-8">
+                        <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/size-s">Shop</a>
+                        <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/how-it-works.html">About</a>
+                        <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/rewards.html">Rewards</a>
+                        <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/ai-studio">AI Studio</a>
+                        <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/orders">My Orders</a>
+                    </nav>
+                </div>
+                <div class="flex gap-1 sm:gap-2 justify-end items-center">
+                    
+                    <div id="pointsDisplay" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary font-bold text-sm">
+                        <span class="material-symbols-outlined text-[16px]">stars</span>
+                        <span id="currentPointsText">0 Points</span>
+                    </div>
+
+                    <button onclick="toggleDarkMode()" class="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-secondary dark:hover:bg-gray-800 transition-colors text-text-main dark:text-white" title="Toggle dark mode">
+                        <span class="material-symbols-outlined" data-dark-icon>dark_mode</span>
+                    </button>
+                    <button class="hidden sm:flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-secondary dark:hover:bg-gray-800 transition-colors text-text-main dark:text-white">
+                        <span class="material-symbols-outlined">search</span>
+                    </button>
+                    <button onclick="toggleCartSidebar()" class="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-secondary dark:hover:bg-gray-800 transition-colors text-text-main dark:text-white relative">
+                        <span class="material-symbols-outlined">shopping_bag</span>
+                        <span id="cartCount" class="absolute -top-1 -right-1 size-5 bg-primary text-text-main text-xs font-bold rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+                    <a href="/login" class="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-secondary dark:hover:bg-gray-800 transition-colors text-text-main dark:text-white" id="loginBtn">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </a>
+                </div>
+                <button class="md:hidden flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-secondary dark:hover:bg-gray-800 transition-colors text-text-main dark:text-white">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center w-full">
+        <section class="w-full max-w-[1280px] px-5 md:px-10 lg:px-20 py-10">
+            <div class="@container">
+                <div class="flex flex-col-reverse gap-8 lg:flex-row lg:items-center">
+                    <div class="flex flex-col gap-6 flex-1 lg:max-w-[500px]">
+                        <div class="flex flex-col gap-4 text-left">
+                            <h1 class="text-text-main dark:text-white text-4xl font-black leading-[1.1] tracking-[-0.033em] md:text-5xl lg:text-6xl">
+                                FROM WASTE TO WHATEVER YOU IMAGINE
+                            </h1>
+                            <h2 class="text-text-main/80 dark:text-white/80 text-base font-normal leading-relaxed md:text-lg">
+                                Modular smart systems made from 100% recycled plastic. No glue, just genius joinery inspired by Japanese tradition.
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <a href="/ai-studio" class="flex min-w-[140px] cursor-pointer items-center justify-center rounded-lg h-12 px-6 bg-primary hover:bg-primary-dark transition-all text-black text-base font-bold leading-normal tracking-[0.015em] shadow-lg shadow-primary/20">
+                                Start Building
+                            </a>
+                            <a href="/how-it-works.html" class="flex min-w-[140px] cursor-pointer items-center justify-center rounded-lg h-12 px-6 bg-secondary dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all text-text-main dark:text-white text-base font-medium leading-normal">
+                                How it Works
+                            </a>
+                        </div>
+                        <div class="flex items-center gap-2 mt-4 text-sm text-text-muted">
+                            <span class="material-symbols-outlined text-[18px]">verified</span>
+                            <span>Lifetime Warranty on all bricks</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl bg-gray-200 dark:bg-gray-800 relative group">
+                            <div class="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent z-10"></div>
+                            <div class="w-full h-full bg-center bg-no-repeat bg-cover transition-transform duration-700 group-hover:scale-105" data-alt="Colorful modular shelving unit made of recycled plastic bricks in a bright living room" style='background-image: url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800");'>
+                            </div>
+                            <div class="absolute bottom-6 left-6 z-20 bg-white/90 dark:bg-gray-900/90 backdrop-blur p-4 rounded-xl shadow-lg max-w-[200px] hidden sm:block">
+                                <p class="text-xs text-text-muted uppercase font-bold tracking-wider mb-1">Featured Build</p>
+                                <p class="text-sm font-bold text-text-main dark:text-white">Living Room Shelf L</p>
+                                <p class="text-xs text-text-main/70 dark:text-white/70">Made from 420 recycled bottles</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="w-full max-w-[1280px] px-5 md:px-10 lg:px-20 pt-16 pb-6">
+            <div class="flex items-end justify-between border-b border-secondary dark:border-gray-800 pb-4">
+                <div>
+                    <h2 class="text-text-main dark:text-white text-2xl md:text-3xl font-bold leading-tight tracking-[-0.015em]">Shop by Size</h2>
+                    <p class="text-text-muted mt-2">Find the perfect kit for your space.</p>
+                </div>
+                <a class="hidden sm:flex items-center gap-1 text-primary font-bold hover:underline" href="/size-s">
+                    View all kits <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="w-full max-w-[1280px] px-5 md:px-10 lg:px-20 pb-16">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <a class="group flex flex-col gap-4" href="/size-s">
+                    <div class="relative w-full aspect-square overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-800">
+                        <div class="w-full h-full bg-center bg-no-repeat bg-cover transition-transform duration-500 group-hover:scale-105" style='background-image: url("https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&q=80&w=500");'></div>
+                        <div class="absolute top-4 left-4 bg-white dark:bg-black px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                            Best Seller
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <p class="text-text-main dark:text-white text-xl font-bold leading-normal group-hover:text-primary transition-colors">Size S</p>
+                            <span class="material-symbols-outlined text-primary opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all">arrow_forward</span>
+                        </div>
+                        <p class="text-text-muted text-sm font-medium leading-normal mt-1">Desk organizers & accessories</p>
+                    </div>
+                </a>
+
+                <a class="group flex flex-col gap-4" href="/size-m">
+                    <div class="relative w-full aspect-square overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-800">
+                        <div class="w-full h-full bg-center bg-no-repeat bg-cover transition-transform duration-500 group-hover:scale-105" style='background-image: url("https://images.unsplash.com/photo-1594026112284-02bb6f3352fe?auto=format&fit=crop&q=80&w=500");'></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <p class="text-text-main dark:text-white text-xl font-bold leading-normal group-hover:text-primary transition-colors">Size M</p>
+                            <span class="material-symbols-outlined text-primary opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all">arrow_forward</span>
+                        </div>
+                        <p class="text-text-muted text-sm font-medium leading-normal mt-1">Shelving & small furniture</p>
+                    </div>
+                </a>
+
+                <a class="group flex flex-col gap-4" href="/size-l">
+                    <div class="relative w-full aspect-square overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-800">
+                        <div class="w-full h-full bg-center bg-no-repeat bg-cover transition-transform duration-500 group-hover:scale-105" style='background-image: url("https://images.unsplash.com/photo-1600566753086-00f18efc2291?auto=format&fit=crop&q=80&w=500");'></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <p class="text-text-main dark:text-white text-xl font-bold leading-normal group-hover:text-primary transition-colors">Size L</p>
+                            <span class="material-symbols-outlined text-primary opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all">arrow_forward</span>
+                        </div>
+                        <p class="text-text-muted text-sm font-medium leading-normal mt-1">Room dividers & large structures</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="w-full bg-secondary/30 dark:bg-gray-900/30 py-20">
+            <div class="w-full max-w-[1280px] mx-auto px-5 md:px-10 lg:px-20">
+                <div class="flex flex-col gap-10">
+                    <div class="flex flex-col gap-3 text-center md:text-left">
+                        <h1 class="text-text-main dark:text-white text-3xl md:text-4xl font-black leading-tight tracking-[-0.02em]">
+                            Why BRICKIT?
+                        </h1>
+                        <p class="text-text-main/70 dark:text-white/70 text-lg font-normal leading-normal max-w-[600px] mx-auto md:mx-0">
+                            Sustainable design meets functional fun. We're rethinking how furniture is made, one brick at a time.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="flex flex-col gap-4 rounded-xl border border-secondary dark:border-gray-700 bg-white dark:bg-gray-800 p-8 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="size-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined text-[28px]">recycling</span>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <h2 class="text-text-main dark:text-white text-lg font-bold leading-tight">100% Recycled</h2>
+                                <p class="text-text-muted text-sm font-normal leading-relaxed">
+                                    Made from post-consumer plastic waste collected from oceans and landfills. Every kit saves plastic from entering the ecosystem.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-4 rounded-xl border border-secondary dark:border-gray-700 bg-white dark:bg-gray-800 p-8 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="size-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined text-[28px]">handyman</span>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <h2 class="text-text-main dark:text-white text-lg font-bold leading-tight">Japanese Joinery Inspired</h2>
+                                <p class="text-text-muted text-sm font-normal leading-relaxed">
+                                    Interlocks securely without any glue, screws, or tools. Clean lines and solid structures based on ancient woodworking techniques.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-4 rounded-xl border border-secondary dark:border-gray-700 bg-white dark:bg-gray-800 p-8 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="size-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined text-[28px]">all_inclusive</span>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <h2 class="text-text-main dark:text-white text-lg font-bold leading-tight">Infinitely Reusable</h2>
+                                <p class="text-text-muted text-sm font-normal leading-relaxed">
+                                    Build, dismantle, and rebuild forever. Your furniture evolves with you. Moving out? Just take it apart and pack it in a box.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="w-full max-w-[1280px] px-5 md:px-10 lg:px-20 py-24">
+            <div class="bg-black dark:bg-white rounded-2xl p-8 md:p-16 flex flex-col md:flex-row items-center justify-between gap-10 text-center md:text-left overflow-hidden relative">
+                <div class="absolute -top-24 -right-24 size-64 bg-primary/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="z-10 max-w-lg">
+                    <h2 class="text-white dark:text-black text-3xl font-bold mb-4">Join the Re-Revolution</h2>
+                    <p class="text-gray-400 dark:text-gray-600 mb-0">Get building tips, community showcases, and sustainability reports delivered to your inbox.</p>
+                </div>
+                <div class="flex w-full md:w-auto gap-2 z-10 flex-col sm:flex-row">
+                    <input class="h-12 px-4 rounded-lg bg-gray-900 dark:bg-gray-100 border border-gray-700 dark:border-gray-300 text-white dark:text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary min-w-[280px]" placeholder="Enter your email" type="email"/>
+                    <button class="h-12 px-6 bg-primary hover:bg-primary-dark text-black font-bold rounded-lg transition-colors">
+                        Subscribe
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="cartSidebar" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] hidden">
+        <div class="absolute right-0 top-0 h-full w-80 bg-white dark:bg-surface-dark shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+            <div class="flex items-center justify-between p-4 border-b border-secondary dark:border-gray-700 shrink-0">
+                <h2 class="text-lg font-bold text-text-main dark:text-white">ตะกร้าสินค้า</h2>
+                <button onclick="toggleCartSidebar()" class="size-8 flex items-center justify-center rounded-lg bg-secondary dark:bg-gray-700 text-text-main dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-4 relative">
+                <div id="cartItems" class="space-y-4">
+                    </div>
+                
+                <div id="emptyCart" class="hidden text-center py-12">
+                    <div class="size-16 mx-auto mb-4 rounded-full bg-secondary dark:bg-gray-700 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[32px] text-primary">shopping_bag</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-text-main dark:text-white mb-2">Your cart is empty</h3>
+                    <p class="text-sm text-text-muted dark:text-gray-400">Start shopping now!</p>
+                    <p class="text-sm text-text-muted dark:text-gray-400">เริ่มช้อปปิ้งสินค้าของเรา!</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-secondary dark:border-gray-700 p-4 shrink-0">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-text-muted dark:text-gray-400">รวม:</span>
+                    <span id="cartTotal" class="text-lg font-bold text-text-main dark:text-white">฿0</span>
+                </div>
+                <button id="checkoutBtn" class="w-full py-3 rounded-lg bg-primary hover:bg-primary-dark text-black font-bold text-lg shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                    สั่งซื้อ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="w-full bg-background-light dark:bg-background-dark border-t border-secondary dark:border-gray-800 py-12">
+        <div class="max-w-[1280px] mx-auto px-5 md:px-10 lg:px-20">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-12">
+                <div class="flex flex-col gap-4">
+                    <a href="/" class="flex items-center gap-2 text-text-main dark:text-white hover:opacity-80 transition-opacity">
+                        <span class="material-symbols-outlined text-primary">dataset</span>
+                        <span class="font-bold text-xl tracking-tight">BRICKIT</span>
+                    </a>
+                    <div class="flex flex-col gap-1">
+                        <p class="text-sm font-bold text-text-main dark:text-white">12,450 kg</p>
+                        <p class="text-xs text-text-muted">Plastic recycled so far</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-10 md:gap-20">
+                    <div class="flex flex-col gap-3">
+                        <h4 class="font-bold text-sm text-text-main dark:text-white">Shop</h4>
+                        <a class="text-sm text-text-muted hover:text-primary transition-colors" href="/size-s">Size S</a>
+                        <a class="text-sm text-text-muted hover:text-primary transition-colors" href="/size-m">Size M</a>
+                        <a class="text-sm text-text-muted hover:text-primary transition-colors" href="/size-l">Size L</a>
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <h4 class="font-bold text-sm text-text-main dark:text-white">Company</h4>
+                        <a class="text-sm text-text-muted hover:text-primary transition-colors" href="/how-it-works.html">About Us</a>
+                        <a class="text-sm text-text-muted hover:text-primary transition-colors" href="#">Press</a>
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <h4 class="font-bold text-sm text-text-main dark:text-white">Support</h4>
+                        <a class="text-sm text-text-muted hover:text-primary transition-colors" href="#">Assembly Guides</a>
+                        <a class="text-sm text-text-muted hover:text-primary transition-colors" href="#">FAQ</a>
+                        <a class="text-sm text-text-muted hover:text-primary transition-colors" href="#">Contact</a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-secondary dark:border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-text-muted">
+                <p>© 2024 BRICKIT Inc. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a class="hover:text-text-main dark:hover:text-white" href="#">Privacy Policy</a>
+                    <a class="hover:text-text-main dark:hover:text-white" href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const userData = localStorage.getItem('BRICKIT_user');
+        if (userData) {
+            const user = JSON.parse(userData);
+            const loginLinks = document.querySelectorAll('a[href="/login"]');
+            
+            loginLinks.forEach(link => {
+                const container = document.createElement('div');
+                container.className = "flex items-center gap-2 md:gap-4 bg-secondary dark:bg-gray-800 px-3 py-1.5 md:px-4 md:py-2 rounded-full cursor-default border border-gray-200 dark:border-gray-700";
+                container.innerHTML = `
+                    <span class="text-xs md:text-sm font-bold text-primary truncate max-w-[80px] md:max-w-[120px]">${user.username}</span>
+                    <button onclick="logout()" class="text-xs text-text-muted hover:text-red-500 cursor-pointer" title="Logout">
+                        <span class="material-symbols-outlined text-[18px]">logout</span>
+                    </button>
+                `;
+                link.replaceWith(container);
+            });
+        }
+
+        updateCartUI();
+        updatePointsDisplay(); // เรียกใช้ตอนโหลดหน้าแรก
+        
+        document.getElementById('checkoutBtn').addEventListener('click', () => {
+            window.location.href = '/checkout';
+        });
+
+        document.getElementById('cartSidebar').addEventListener('click', (e) => {
+            if (e.target.id === 'cartSidebar') {
+                toggleCartSidebar();
+            }
+        });
+    });
+
+    // ---- ระบบ Real-time Listener (เพื่อให้อัปเดตข้ามแท็บได้) ----
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'BRICKIT_points') {
+            updatePointsDisplay();
+        }
+        if (e.key === 'BRICKIT_cart') {
+            updateCartUI();
+        }
+    });
+
+    function logout() {
+        localStorage.removeItem('BRICKIT_user');
+        window.location.reload(); 
+    }
+
+    function toggleCartSidebar() {
+        const sidebar = document.getElementById('cartSidebar');
+        const cartPanel = sidebar.firstElementChild; 
+        
+        if (sidebar.classList.contains('hidden')) {
+            sidebar.classList.remove('hidden');
+            setTimeout(() => {
+                cartPanel.classList.remove('translate-x-full');
+            }, 10);
+            updateCartUI();
+        } else {
+            cartPanel.classList.add('translate-x-full');
+            setTimeout(() => {
+                sidebar.classList.add('hidden');
+            }, 300);
+        }
+    }
+
+    function loadCart() {
+        const cartData = localStorage.getItem('BRICKIT_cart');
+        return cartData ? JSON.parse(cartData) : [];
+    }
+
+    function saveCart(cart) {
+        localStorage.setItem('BRICKIT_cart', JSON.stringify(cart));
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const cart = loadCart();
+        const cartCount = document.getElementById('cartCount');
+        const cartItems = document.getElementById('cartItems');
+        const emptyCart = document.getElementById('emptyCart');
+        const cartTotal = document.getElementById('cartTotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+
+        if (cart.length > 0) {
+            cartCount.textContent = cart.length;
+            cartCount.classList.remove('hidden');
+        } else {
+            cartCount.classList.add('hidden');
+        }
+
+        if (cart.length === 0) {
+            cartItems.classList.add('hidden');
+            emptyCart.classList.remove('hidden');
+            checkoutBtn.disabled = true;
+            cartTotal.textContent = '฿0';
+        } else {
+            cartItems.classList.remove('hidden');
+            emptyCart.classList.add('hidden');
+            checkoutBtn.disabled = false;
+
+            let total = 0;
+            cartItems.innerHTML = '';
+
+            cart.forEach((item, index) => {
+                const itemPrice = item.price || 0;
+                total += itemPrice;
+
+                const itemCard = document.createElement('div');
+                itemCard.className = 'bg-gray-50 dark:bg-gray-700 rounded-lg p-3 flex items-center gap-3';
+                itemCard.innerHTML = `
+                    <div class="size-12 rounded-lg flex items-center justify-center" style="background-color: ${item.color || '#19e619'}">
+                        <span class="material-symbols-outlined text-white text-[20px]">chair</span>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-medium text-text-main dark:text-white text-sm">${item.name || 'Custom Furniture'}</h4>
+                        <p class="text-xs text-text-muted dark:text-gray-400">${item.dimensions || 'Custom size'}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-text-main dark:text-white">฿${itemPrice.toLocaleString()}</p>
+                        <button onclick="removeFromCart(${index})" class="text-xs text-red-500 hover:text-red-700 transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                    </div>
+                `;
+                cartItems.appendChild(itemCard);
+            });
+
+            cartTotal.textContent = `฿${total.toLocaleString()}`;
+        }
+    }
+
+    function removeFromCart(index) {
+        const cart = loadCart();
+        cart.splice(index, 1);
+        saveCart(cart);
+    }
+
+    // ---- ฟังก์ชันเปลี่ยนรูปแบบแต้มให้เหมือน AI Studio ----
+    function updatePointsDisplay() {
+        const points = parseInt(localStorage.getItem('BRICKIT_points') || '0');
+        const pointsElement = document.getElementById('currentPointsText');
+        if (pointsElement) {
+            // แสดงเป็นตัวเลข + คำว่า Points (เช่น 240 Points)
+            pointsElement.textContent = points.toLocaleString() + ' Points';
+        }
+    }
+</script>
+</body>
+</html>
