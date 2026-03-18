@@ -50,7 +50,15 @@
                 </a>
                 <div class="hidden md:flex flex-1 justify-center gap-8">
                     <nav class="flex items-center gap-8">
-                        <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/size-s">Shop</a>
+                        <div class="relative group">
+    <button class="flex items-center gap-1 text-sm font-medium leading-normal hover:text-primary transition-colors pb-1">Shop <span class="material-symbols-outlined text-[16px]">expand_more</span></button>
+    <div class="absolute top-full left-0 mt-1 w-36 bg-white dark:bg-surface-dark border border-secondary dark:border-gray-800 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col overflow-hidden z-50">
+        <a href="/size-s" class="px-4 py-2 text-sm text-text-main dark:text-white hover:bg-secondary dark:hover:bg-gray-800 hover:text-primary">Size S</a>
+        <a href="/size-m" class="px-4 py-2 text-sm text-text-main dark:text-white hover:bg-secondary dark:hover:bg-gray-800 hover:text-primary">Size M</a>
+        <a href="/size-l" class="px-4 py-2 text-sm text-text-main dark:text-white hover:bg-secondary dark:hover:bg-gray-800 hover:text-primary">Size L</a>
+        <a href="/expansion" class="px-4 py-2 text-sm text-text-main dark:text-white hover:bg-secondary dark:hover:bg-gray-800 hover:text-primary">Expansion</a>
+    </div>
+</div>
                         <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/how-it-works.html">About</a>
                         <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/rewards.html">Rewards</a>
                         <a class="text-sm font-medium leading-normal hover:text-primary transition-colors" href="/ai-studio">AI Studio</a>
@@ -78,12 +86,41 @@
                         <span class="material-symbols-outlined">account_circle</span>
                     </a>
                 </div>
-                <button class="md:hidden flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-secondary dark:hover:bg-gray-800 transition-colors text-text-main dark:text-white">
+                <button onclick="toggleMobileMenu()" class="md:hidden flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-secondary dark:hover:bg-gray-800 transition-colors text-text-main dark:text-white">
                     <span class="material-symbols-outlined">menu</span>
                 </button>
             </div>
         </div>
     </header>
+
+    <!-- Mobile Menu Sidebar -->
+    <div id="mobileMenuSidebar" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] hidden md:hidden">
+        <div class="absolute right-0 top-0 h-full w-64 bg-white dark:bg-background-dark shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+            <div class="flex items-center justify-between p-4 border-b border-secondary dark:border-gray-800">
+                <h2 class="text-lg font-bold text-text-main dark:text-white">Menu</h2>
+                <button onclick="toggleMobileMenu()" class="size-8 flex items-center justify-center rounded-lg bg-secondary dark:bg-gray-800 text-text-main dark:text-white hover:bg-gray-200 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="flex flex-col p-4 gap-4">
+                <div class="flex flex-col gap-2">
+    <button onclick="document.getElementById('mobileShopMenu').classList.toggle('hidden')" class="flex items-center justify-between text-base font-bold text-text-main dark:text-white hover:text-primary w-full text-left">
+        Shop <span class="material-symbols-outlined">expand_more</span>
+    </button>
+    <div id="mobileShopMenu" class="hidden flex-col gap-3 pl-4 border-l-2 border-secondary dark:border-gray-800 ml-2 mt-1">
+        <a href="/size-s" class="text-sm font-medium text-text-main dark:text-white hover:text-primary">Size S</a>
+        <a href="/size-m" class="text-sm font-medium text-text-main dark:text-white hover:text-primary">Size M</a>
+        <a href="/size-l" class="text-sm font-medium text-text-main dark:text-white hover:text-primary">Size L</a>
+        <a href="/expansion" class="text-sm font-medium text-text-main dark:text-white hover:text-primary">Expansion</a>
+    </div>
+</div>
+                <a href="/how-it-works.html" class="text-base font-bold text-text-main dark:text-white hover:text-primary">About</a>
+                <a href="/rewards.html" class="text-base font-bold text-text-main dark:text-white hover:text-primary">Rewards</a>
+                <a href="/ai-studio" class="text-base font-bold text-text-main dark:text-white hover:text-primary">AI Studio</a>
+                <a href="/orders" class="text-base font-bold text-text-main dark:text-white hover:text-primary">My Orders</a>
+            </div>
+        </div>
+    </div>
 
     <main class="flex-1 flex flex-col items-center w-full">
         <section class="w-full max-w-[1280px] px-5 md:px-10 lg:px-20 py-10">
@@ -396,6 +433,19 @@
             setTimeout(() => {
                 sidebar.classList.add('hidden');
             }, 300);
+        }
+    }
+
+    function toggleMobileMenu() {
+        const sidebar = document.getElementById('mobileMenuSidebar');
+        const panel = sidebar.querySelector('div');
+        
+        if (sidebar.classList.contains('hidden')) {
+            sidebar.classList.remove('hidden');
+            setTimeout(() => { panel.classList.remove('translate-x-full'); }, 10);
+        } else {
+            panel.classList.add('translate-x-full');
+            setTimeout(() => { sidebar.classList.add('hidden'); }, 300);
         }
     }
 

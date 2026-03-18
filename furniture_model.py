@@ -35,6 +35,47 @@ PART_WEIGHTS = {
 # 🎮 Router: Import Specific Real Brick Logic
 # =========================================================
 
+def build_simple_scene_parts(blocks_used):
+    """Convert simple blocks_used into scene_parts format expected by Plotly"""
+    import numpy as np
+    from collections import defaultdict
+    scene_parts = []
+    type_counter = defaultdict(int)
+    
+    for b in blocks_used:
+        # Map dimensions to part_id for BOM and weights
+        dims = sorted([b['dx'], b['dy'], b['dz']])
+        if dims == [2, 8, 8]: part_id = '10'
+        elif dims == [2, 6, 8]: part_id = '09'
+        elif dims == [2, 2, 8]: part_id = '08'
+        elif dims == [2, 2, 6]: part_id = '06'
+        elif dims == [2, 2, 4]: part_id = '03'
+        elif dims == [2, 2, 2]: part_id = '01'
+        else: part_id = '01'
+
+        x, y, z = b['x']*10, b['y']*10, b['z']*10
+        dx, dy, dz = b['dx']*10, b['dy']*10, b['dz']*10
+
+        # Create 12 triangles (36 vertices) for a box
+        corners = [
+            [x, y, z], [x+dx, y, z], [x+dx, y+dy, z], [x, y+dy, z],
+            [x, y, z+dz], [x+dx, y, z+dz], [x+dx, y+dy, z+dz], [x, y+dy, z+dz]
+        ]
+        triangles = [
+            [0, 1, 2], [0, 2, 3], [4, 5, 6], [4, 6, 7], 
+            [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], 
+            [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]
+        ]
+
+        box_verts = []
+        for tri in triangles:
+            box_verts.extend([corners[tri[0]], corners[tri[1]], corners[tri[2]]])
+
+        scene_parts.append((np.array(box_verts), part_id))
+        type_counter[part_id] += 1
+
+    return scene_parts, type_counter
+
 def build_table(w, l, h, color):
     """Route to Table Real Brick logic"""
     sys.path.append(os.path.join(os.path.dirname(__file__), 'Model_Brickit_Real_brick'))
@@ -55,25 +96,25 @@ def build_shoe_rack(w, l, h, has_walls, color):
 def build_cable_box(w, l, h, color):
     """Route to Cable Box Real Brick logic"""
     sys.path.append(os.path.join(os.path.dirname(__file__), 'Model_Brickit_Real_brick'))
-    from Model_OrganizerBox import generate_cable_box as cable_box_gen, build_scene_parts as cable_build_scene
+    from Model_OrganizerBox import generate_cable_box as cable_box_gen
     blocks_data, real_w, real_l, real_h = cable_box_gen(w, l, h)
-    scene_parts, type_counter = cable_build_scene(blocks_data)
+    scene_parts, type_counter = build_simple_scene_parts(blocks_data)
     return scene_parts, type_counter, real_w, real_l, real_h, "Cable Organizer Box"
 
 def build_device_stand(w, l, h, color):
     """Route to Device Stand Real Brick logic"""
     sys.path.append(os.path.join(os.path.dirname(__file__), 'Model_Brickit_Real_brick'))
-    from Model_MobileStand import generate_device_stand as device_stand_gen, build_scene_parts as device_build_scene
+    from Model_MobileStand import generate_device_stand as device_stand_gen
     blocks_data, real_w, real_l, real_h = device_stand_gen(w, l, h)
-    scene_parts, type_counter = device_build_scene(blocks_data)
+    scene_parts, type_counter = build_simple_scene_parts(blocks_data)
     return scene_parts, type_counter, real_w, real_l, real_h, "Phone/Tablet Stand"
 
 def build_stationery_organizer(w, l, h, color):
     """Route to Stationery Organizer Real Brick logic"""
     sys.path.append(os.path.join(os.path.dirname(__file__), 'Model_Brickit_Real_brick'))
-    from Model_STATIONERY_ORGANIZER import generate_stationery_organizer as stationery_gen, build_scene_parts as stationery_build_scene
+    from Model_STATIONERY_ORGANIZER import generate_stationery_organizer as stationery_gen
     blocks_data, real_w, real_l, real_h = stationery_gen(w, l, h)
-    scene_parts, type_counter = stationery_build_scene(blocks_data)
+    scene_parts, type_counter = build_simple_scene_parts(blocks_data)
     return scene_parts, type_counter, real_w, real_l, real_h, "Stationery Organizer"
 
 # =========================================================
