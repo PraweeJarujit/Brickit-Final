@@ -3,10 +3,6 @@ import struct
 import numpy as np
 import plotly.graph_objects as go
 from collections import defaultdict
-import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-from matplotlib.backends.backend_pdf import PdfPages
 
 # =========================================================
 # 🎨 1. ตั้งค่าพื้นฐาน (ไฟล์ STL และ สี)
@@ -362,128 +358,14 @@ def render_3d_with_plotly(scene_parts, title, width, length, height, type_counte
         fig.add_trace(go.Mesh3d(x=all_x, y=all_y, z=all_z, i=all_i, j=all_j, k=all_k, color=BASE_COLOR_PLOTLY, flatshading=True))
         
     fig.update_layout(title=f"{title} | Size: {width}W x {length}D x {height}H", scene=dict(aspectmode='data'))
-    fig.show()
+    return fig
 
 # =========================================================
-# 📄 7. ฟังก์ชันพิมพ์ Report เป็นไฟล์ PDF (เพิ่ม Filament Weight)
-# =========================================================
-def draw_stl_on_axis(ax, vertices, base_color, alpha_value, light_dir):
-    poly3d, face_colors = [], []
-    for i in range(0, len(vertices), 3):
-        v0, v1, v2 = vertices[i], vertices[i+1], vertices[i+2]
-        poly3d.append([v0, v1, v2])
-        normal = np.cross(v1 - v0, v2 - v0)
-        norm_length = np.linalg.norm(normal)
-        if norm_length > 0: normal = normal / norm_length
-        intensity = max(np.dot(normal, light_dir), 0)
-        shade = 0.4 + 0.6 * intensity
-        
-        if isinstance(base_color, str):
-            rgb = mcolors.to_rgb(base_color)
-        else:
-            rgb = base_color
-            
-        face_colors.append(np.array([rgb[0]*shade, rgb[1]*shade, rgb[2]*shade, alpha_value]))
-    ax.add_collection3d(Poly3DCollection(poly3d, facecolors=face_colors, edgecolor='none'))
-
-def export_assembly_guide_pdf(scene_parts, type_counter, filename="Brickit_Assembly_Manual.pdf", cols=2, rows=2):
-    if not scene_parts: return
-    
-    all_verts = np.vstack([p[0] for p in scene_parts])
-    max_range = (all_verts.max(axis=0) - all_verts.min(axis=0)).max() / 2.0
-    mid = all_verts.mean(axis=0)
-    light_dir = np.array([0.5, 0.5, 1.0]) / np.linalg.norm([0.5, 0.5, 1.0])
-    per_page = rows * cols
-    
-    color_cycle = plt.rcParams['axes.prop_cycle'].by_key()['color']
-    block_color_map = {pid: color_cycle[idx % len(color_cycle)] for idx, pid in enumerate(sorted(type_counter.keys()))}
-
-    print(f"\n📖 กำลังสร้าง PDF Report: {filename} ... โปรดรอสักครู่")
-    with PdfPages(filename) as pdf:
-        
-        # --- 1. Assembly Steps ---
-        for start in range(0, len(scene_parts), per_page):
-            fig = plt.figure(figsize=(cols * 5, rows * 5))
-            for idx in range(per_page):
-                hi = start + idx
-                if hi >= len(scene_parts): break
-                ax = fig.add_subplot(rows, cols, idx + 1, projection='3d')
-                
-                for i, (v, pid) in enumerate(scene_parts):
-                    if i > hi: continue 
-                    alpha = 1.0 if i == hi else 0.2
-                    draw_color = block_color_map[pid] if i == hi else BASE_COLOR_PDF
-                    draw_stl_on_axis(ax, v, draw_color, alpha, light_dir)
-                    
-                ax.set_xlim(mid[0] - max_range, mid[0] + max_range)
-                ax.set_ylim(mid[1] - max_range, mid[1] + max_range)
-                ax.set_zlim(mid[2] - max_range, mid[2] + max_range)
-                ax.set_box_aspect([1,1,1])
-                
-                part_name = STL_FILES[scene_parts[hi][1]].split('/')[-1]
-                ax.set_title(f"Step {hi + 1}\nAdd: {part_name}", fontsize=10)
-                ax.set_axis_off()
-                
-            plt.tight_layout()
-            pdf.savefig(fig)
-            plt.close(fig)
-            
-        # --- 2. BILL OF MATERIALS (BOM) & ESTIMATED WEIGHT ---
-        print("📸 กำลังเรนเดอร์หน้า Bill of Materials แบบ 3D...")
-        unique_pids = sorted(type_counter.keys())
-        num_items = len(unique_pids)
-        bom_cols = 2
-        bom_rows = int(np.ceil(num_items / bom_cols))
-        
-        fig = plt.figure(figsize=(bom_cols * 5, bom_rows * 4.5))
-        fig.suptitle("BILL OF MATERIALS\n" + "="*40, fontsize=18, fontweight='bold', family='monospace')
-        
-        total_pcs = 0
-        total_weight = 0.0
-        
-        for idx, pid in enumerate(unique_pids):
-            count = type_counter[pid]
-            part_name = STL_FILES[pid].split('/')[-1]
-            unit_weight = PART_WEIGHTS.get(pid, 0.0)
-            item_total_weight = count * unit_weight
-            
-            total_pcs += count
-            total_weight += item_total_weight
-            
-            ax = fig.add_subplot(bom_rows, bom_cols, idx + 1, projection='3d')
-            v = load_stl_mesh(STL_FILES[pid])
-            if v is not None:
-                v_center = v - v.mean(axis=0)
-                item_max_range = (v_center.max(axis=0) - v_center.min(axis=0)).max() / 2.0 * 1.2
-                draw_color = block_color_map[pid]
-                draw_stl_on_axis(ax, v_center, draw_color, 1.0, light_dir)
-                
-                ax.set_xlim(-item_max_range, item_max_range)
-                ax.set_ylim(-item_max_range, item_max_range)
-                ax.set_zlim(-item_max_range, item_max_range)
-                ax.set_box_aspect([1,1,1])
-                
-            # เพิ่มน้ำหนักโชว์ที่หัวรูป
-            ax.set_title(f"{part_name}\n>>> Qty: {count} pcs | Weight: {item_total_weight:.2f} g <<<", fontsize=11, fontweight='bold', color='#333333')
-            ax.set_axis_off()
-            
-        plt.tight_layout(rect=[0, 0.05, 1, 0.93]) 
-        
-        # ข้อความสรุปด้านล่างกระดาษ
-        footer_text = f"TOTAL PARTS: {total_pcs} pcs   |   TOTAL ESTIMATED FILAMENT: {total_weight:.2f} g"
-        fig.text(0.5, 0.02, footer_text, ha='center', fontsize=14, fontweight='bold', family='monospace', color='red')
-        
-        pdf.savefig(fig)
-        plt.close(fig)
-        
-    print(f"✅ สร้างไฟล์ PDF สำเร็จ! ไปเปิดดูคู่มือประกอบสุดเท่ที่ {filename} ได้เลยครับ")
-
-# =========================================================
-# 📊 8. ฟังก์ชัน Print สรุปข้อมูลลง Console
+# 8. ฟังก์ชัน Print สรุปข้อมูลลง Console
 # =========================================================
 def print_bom_summary(type_counter):
     print("\n" + "="*50)
-    print("📊 BILL OF MATERIALS SUMMARY (Console Report)")
+    print(" BILL OF MATERIALS SUMMARY (Console Report)")
     print("="*50)
     
     total_pcs = 0
@@ -532,4 +414,3 @@ def build_custom_model(w, l, h):
 # ---------------------------------------------------------
 # 🚀 รันการทำงาน
 # ---------------------------------------------------------
-build_custom_model(w=32, l=20, h=16)

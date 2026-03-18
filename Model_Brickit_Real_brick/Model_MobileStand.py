@@ -178,14 +178,11 @@ def render_3d_model(blocks_used, title, width, length, height):
         print(f"📦 {btype} \t-> \t{count} pieces")
         total_pieces += count
     print(f"✅ Total blocks used: {total_pieces} pieces\n")
-    fig.show()
+    return fig
 
 # =========================================================
 # 🚀 จุดทดสอบรันการทำงาน
 # =========================================================
 def build_device_stand(w=10, l=12, h=14):
     blocks_data, rw, rl, rh = generate_device_stand(w, l, h)
-    render_3d_model(blocks_data, "Phone/Tablet Stand (Strict Blocks)", rw, rl, rh)
-
-# ลองรันดูครับ ขวา-ซ้าย จะมี 1 ชิ้นเท่ากันเป๊ะ!
-build_device_stand(w=10, l=12, h=14)
+    return render_3d_model(blocks_data, "Phone/Tablet Stand (Strict Blocks)", rw, rl, rh)

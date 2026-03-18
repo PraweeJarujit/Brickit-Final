@@ -156,13 +156,8 @@ def render_3d_model(blocks_used, title, width, length, height):
     print(f"\n===== 📋 BILL OF MATERIALS: {title.upper()} =====")
     for btype, count in sorted(type_counter.items(), reverse=True): print(f"📦 {btype} \t-> \t{count} pieces")
     print(f"✅ Total blocks: {sum(type_counter.values())} pieces\n")
-    fig.show()
+    return fig
 
 def build_stationery_organizer(w=20, l=16, h=14):
     blocks_data, rw, rl, rh = generate_stationery_organizer(w, l, h)
-    render_3d_model(blocks_data, "Stationery Organizer", rw, rl, rh)
-
-# =========================================================
-# 🚀 จุดทดสอบรันการทำงาน
-# =========================================================
-build_stationery_organizer(w=20, l=16, h=14)
+    return render_3d_model(blocks_data, "Stationery Organizer", rw, rl, rh)

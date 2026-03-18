@@ -163,17 +163,11 @@ def render_3d_model(blocks_used, title, width, length, height):
         print(f"📦 {btype} \t-> \t{count} pieces")
         total_pieces += count
     print(f"✅ Total blocks used: {total_pieces} pieces\n")
-    fig.show()
+    return fig
 
 # =========================================================
 # 🚀 จุดทดสอบรันการทำงาน (ปรับขนาดตรงนี้ได้เลย)
 # =========================================================
 def build_cable_box(w=32, l=14, h=14):
     blocks_data, rw, rl, rh = generate_cable_box(w, l, h)
-    render_3d_model(blocks_data, "Cable Organizer Box (Strict Bricks)", rw, rl, rh)
-
-# 1. กล่องไซส์มาตรฐาน (เหมาะสำหรับซ่อนปลั๊ก 3-4 ตา)
-build_cable_box(w=32, l=14, h=14)
-
-# 2. กล่องไซส์ยาวพิเศษ (เหมาะสำหรับซ่อนปลั๊ก 6 ตายาวๆ)
-# build_cable_box(w=48, l=16, h=16)
+    return render_3d_model(blocks_data, "Cable Organizer Box (Strict Bricks)", rw, rl, rh)
