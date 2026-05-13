@@ -336,7 +336,7 @@ def build_scene_parts(blocks_used, rh, rw, rl):
 # =========================================================
 # 🚀 6. ฟังก์ชันเรนเดอร์ STL 3D Plotly
 # =========================================================
-def render_3d_with_plotly(scene_parts, title, width, length, height, type_counter):
+def render_3d_with_plotly(scene_parts, blocks_used, title, width, length, height, type_counter):
     print("⏳ กำลังเรนเดอร์ 3D STL (Plotly)...")
     fig = go.Figure()
     
@@ -357,7 +357,31 @@ def render_3d_with_plotly(scene_parts, title, width, length, height, type_counte
     if all_x:
         fig.add_trace(go.Mesh3d(x=all_x, y=all_y, z=all_z, i=all_i, j=all_j, k=all_k, color=BASE_COLOR_PLOTLY, flatshading=True))
         
-    fig.update_layout(title=f"{title} | Size: {width}W x {length}D x {height}H", scene=dict(aspectmode='data'))
+    # เพิ่มเส้นขอบ (Edge) สำหรับแต่ละชิ้นส่วน
+    edge_x, edge_y, edge_z = [], [], []
+    for b in blocks_used:
+        xmin, xmax = b['x']*10, (b['x']+b['dx'])*10
+        ymin, ymax = b['y']*10, (b['y']+b['dy'])*10
+        zmin, zmax = b['z']*10, (b['z']+b['dz'])*10
+        
+        # กรอบล่าง
+        edge_x.extend([xmin, xmax, None, xmax, xmax, None, xmax, xmin, None, xmin, xmin, None])
+        edge_y.extend([ymin, ymin, None, ymin, ymax, None, ymax, ymax, None, ymax, ymin, None])
+        edge_z.extend([zmin, zmin, None, zmin, zmin, None, zmin, zmin, None, zmin, zmin, None])
+        
+        # กรอบบน
+        edge_x.extend([xmin, xmax, None, xmax, xmax, None, xmax, xmin, None, xmin, xmin, None])
+        edge_y.extend([ymin, ymin, None, ymin, ymax, None, ymax, ymax, None, ymax, ymin, None])
+        edge_z.extend([zmax, zmax, None, zmax, zmax, None, zmax, zmax, None, zmax, zmax, None])
+        
+        # เสาแนวตั้ง 4 มุม
+        edge_x.extend([xmin, xmin, None, xmax, xmax, None, xmax, xmax, None, xmin, xmin, None])
+        edge_y.extend([ymin, ymin, None, ymin, ymin, None, ymax, ymax, None, ymax, ymax, None])
+        edge_z.extend([zmin, zmax, None, zmin, zmax, None, zmin, zmax, None, zmin, zmax, None])
+
+    fig.add_trace(go.Scatter3d(x=edge_x, y=edge_y, z=edge_z, mode='lines', line=dict(color=EDGE_COLOR, width=2.5), hoverinfo='none', name='Edges'))
+    
+    fig.update_layout(title=f"{title} | Size: {width}W x {length}D x {height}H", scene=dict(aspectmode='data'), showlegend=False)
     return fig
 
 # =========================================================
@@ -403,8 +427,8 @@ def build_custom_model(w, l, h):
         # 1. Print สรุป BOM ออกทางหน้าจอ
         print_bom_summary(type_counter)
         
-        # 2. เรนเดอร์จอ 3D Plotly (หมุนดูได้อิสระ)
-        render_3d_with_plotly(scene_parts, title_text, new_w, new_l, new_h, type_counter)
+        # 2. เรนเดอร์จอ 3D Plotly (ส่ง blocks_data ไปเพื่อวาดขอบ)
+        render_3d_with_plotly(scene_parts, blocks_data, title_text, new_w, new_l, new_h, type_counter)
         
         # 3. สร้าง Report PDF (คู่มือประกอบ)
         export_assembly_guide_pdf(scene_parts, type_counter, filename="Brickit_Assembly_Manual.pdf")

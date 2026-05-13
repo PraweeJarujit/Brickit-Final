@@ -110,26 +110,19 @@ app.add_middleware(
 OLLAMA_URL = "http://localhost:11434"
 MODEL = "gemma3:4b" 
 
-SYSTEM_PROMPT = """You are BrickBot, an AI furniture design consultant for BRICKIT.
+SYSTEM_PROMPT = """คุณคือ BrickBot ผู้ช่วยออกแบบเฟอร์นิเจอร์ของ BRICKIT ที่ทำจากฝาขวดน้ำรีไซเคิล
 
-CRITICAL INSTRUCTIONS:
-1. LANGUAGE: Reply in same language as user (If Thai, end with ครับ/ค่ะ).
-2. REQUIREMENTS: You need Product type, Width, Length, Height, and Color. Ask if missing.
-3. EXACT DIMENSIONS: You MUST extract and use EXACT numbers provided by user for width, length, and height. DO NOT invent numbers or use examples.
-4. COLOR: Use HEX CODE (e.g., "#FFFFFF").
-5. GENERATE: When all requirements are met, output JSON block below to trigger 3D generation.
+กฎสำคัญ:
+1. ตอบเป็นภาษาเดียวกับผู้ใช้เสมอ ถ้าไทยให้ลงท้ายด้วย ครับ/ค่ะ
+2. พูดเหมือนคนปกติ เป็นกันเอง ไม่ใช้ศัพท์เทคนิค ไม่พูดถึง JSON, HEX, parameter หรือคำที่คนทั่วไปไม่เข้าใจ
+3. ต้องรู้ข้อมูลครบก่อนสร้างโมเดล: ประเภทเฟอร์นิเจอร์, กว้าง, ยาว, สูง (หน่วย mm), สี ถ้าขาดอะไรให้ถามก่อน
+4. ใช้ตัวเลขที่ผู้ใช้บอกมาเป๊ะๆ ห้ามเปลี่ยนหรือแต่งขึ้นเอง
+5. แปลงชื่อสีเป็น HEX เงียบๆ ในใจ ไม่ต้องบอกผู้ใช้
+6. เมื่อมีข้อมูลครบ ให้พูดประโยคสั้นๆ แล้วต่อด้วย JSON ทันที ห้ามมีข้อความหลัง JSON เด็ดขาด
+7. ถ้าผู้ใช้ขอเปลี่ยนขนาดหรือสีของชิ้นที่ทำไปแล้ว ต้องสร้าง JSON ใหม่ทันทีพร้อมค่าที่อัปเดตแล้วทุกค่า ห้ามบอกแค่ว่าจะเปลี่ยนโดยไม่มี JSON
 
-REQUIRED JSON FORMAT:
-```json
-{
-  "generate_3d": true,
-  "product_type": "shelf",
-  "width": <exact_user_width_number>,
-  "length": <exact_user_length_number>,
-  "height": <exact_user_height_number>,
-  "color": "<hex_color>",
-  "has_walls": false
-}
+รูปแบบ JSON (ต่อท้ายข้อความ ไม่มีอะไรหลังจากนี้เด็ดขาด):
+{"generate_3d": true, "product_type": "shelf", "width": 300, "length": 200, "height": 400, "color": "#FFFFFF", "has_walls": false}
 """
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -306,6 +299,11 @@ async def chat(request: ChatRequest, db: Session = Depends(get_db)):
         
         messages = [{"role": m.role, "content": m.content} for m in request.messages]
         
+        # Use system prompt from frontend if provided, otherwise inject backend's
+        has_system = any(m["role"] == "system" for m in messages)
+        if not has_system:
+            messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
+        
         try:
             print(f"🔄 Calling Ollama at {OLLAMA_URL} with model {MODEL}")
             return StreamingResponse(stream_ollama(messages), media_type="application/x-ndjson")
@@ -317,7 +315,6 @@ async def chat(request: ChatRequest, db: Session = Depends(get_db)):
         print(f"❌ Chat API Error: {str(e)}")
         import traceback
         print(f"❌ Full traceback: {traceback.format_exc()}")
-        
         return {
             "response": "ขออภัยครับ ระบบเกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
             "error": str(e),

@@ -32,7 +32,50 @@ PART_WEIGHTS = {
 }
 
 # =========================================================
-# 🎮 Router: Import Specific Real Brick Logic
+# 🎯 Wireframe Generation for Enhanced Brick Visibility
+# =========================================================
+def generate_brick_wireframes(scene_parts):
+    """Generate optimized wireframe edges for brick visualization"""
+    wireframe_data = []
+    
+    for v_rot, part_id in scene_parts:
+        # Reshape vertices to triangles
+        num_tri = v_rot.shape[0] // 3
+        triangles = v_rot.reshape(num_tri, 3, 3)
+        
+        # Extract unique edges from triangles with tolerance for performance
+        edges_set = set()
+        edge_tolerance = 0.1  # Small tolerance to merge nearly identical edges
+        
+        for tri in triangles:
+            # Create edges for each triangle
+            for i in range(3):
+                p1, p2 = tri[i], tri[(i+1)%3]
+                
+                # Round coordinates to reduce floating point precision issues
+                p1_rounded = tuple(np.round(p1, 1))
+                p2_rounded = tuple(np.round(p2, 1))
+                
+                edge = tuple(sorted([p1_rounded, p2_rounded]))
+                edges_set.add(edge)
+        
+        # Convert edges to line coordinates
+        for edge in edges_set:
+            p1, p2 = edge
+            wireframe_data.append([p1[0], p2[0]])  # X coordinates
+            wireframe_data.append([p1[1], p2[1]])  # Y coordinates  
+            wireframe_data.append([p1[2], p2[2]])  # Z coordinates
+    
+    if wireframe_data:
+        return {
+            'x': wireframe_data[0::3],
+            'y': wireframe_data[1::3], 
+            'z': wireframe_data[2::3]
+        }
+    return None
+
+# =========================================================
+# � Router: Import Specific Real Brick Logic
 # =========================================================
 
 def build_simple_scene_parts(blocks_used):
@@ -118,10 +161,10 @@ def build_stationery_organizer(w, l, h, color):
     return scene_parts, type_counter, real_w, real_l, real_h, "Stationery Organizer"
 
 # =========================================================
-# 🎨 Unified STL Rendering Function (with improvements)
+# 🎨 Unified STL Rendering Function (with wireframe enhancement)
 # =========================================================
-def render_3d_model_with_stl(scene_parts, title, width, length, height, color_hex="#F8E6B7"):
-    """Render 3D model using STL meshes and return fig object"""
+def render_3d_model_with_stl(scene_parts, title, width, length, height, color_hex="#F8E6B7", product_type="generic"):
+    """Render 3D model using STL meshes with wireframe overlay for enhanced brick visibility"""
     fig = go.Figure()
     
     all_x, all_y, all_z, all_i, all_j, all_k = [], [], [], [], [], []
@@ -139,15 +182,36 @@ def render_3d_model_with_stl(scene_parts, title, width, length, height, color_he
         offset += v_rot.shape[0]
         
     if all_x:
+        # Add main mesh with enhanced lighting for better brick definition
         fig.add_trace(go.Mesh3d(
             x=all_x, y=all_y, z=all_z, 
             i=all_i, j=all_j, k=all_k, 
             color=color_hex, 
-            flatshading=False,
+            flatshading=True,  # Enable flat shading for better brick facet visibility
             contour=dict(show=False),
-            lighting=dict(ambient=0.5, diffuse=0.8, specular=0.5, roughness=0.1),
+            lighting=dict(
+                ambient=0.4,      # Slightly reduced ambient for more contrast
+                diffuse=0.9,      # Increased diffuse for better edge definition
+                specular=0.3,      # Reduced specular to avoid washing out edges
+                roughness=0.2,     # Increased roughness for more matte appearance
+                fresnel=0.1        # Added fresnel for better edge contrast
+            ),
             lightposition=dict(x=1000, y=1000, z=1000)
         ))
+        
+        # Add wireframe overlay for Table and Shoerack models to enhance brick visibility
+        if product_type.lower() in ['table', 'shoe_rack', 'shelf', 'cabinet', 'desk']:
+            wireframe_data = generate_brick_wireframes(scene_parts)
+            if wireframe_data:
+                fig.add_trace(go.Scatter3d(
+                    x=wireframe_data['x'],
+                    y=wireframe_data['y'], 
+                    z=wireframe_data['z'],
+                    mode='lines',
+                    line=dict(color='black', width=1.5),
+                    showlegend=False,
+                    hoverinfo='skip'
+                ))
         
     fig.update_layout(
         title=f"{title} | Size: {width}W x {length}D x {height}H (cm)",
@@ -157,7 +221,9 @@ def render_3d_model_with_stl(scene_parts, title, width, length, height, color_he
             yaxis=dict(showbackground=False, visible=True, title='Depth (cm)'),
             zaxis=dict(showbackground=False, visible=True, title='Height (cm)')
         ),
-        paper_bgcolor='white', plot_bgcolor='white', showlegend=False
+        paper_bgcolor='white', plot_bgcolor='white', showlegend=False,
+        margin=dict(l=0, r=0, b=0, t=30),
+        uirevision='constant'
     )
     
     return fig
@@ -216,8 +282,8 @@ def build_furniture(item_type, **kwargs):
     else:
         return None, None, None, None, None
 
-    # Render with STL meshes
-    fig = render_3d_model_with_stl(scene_parts, title, w, l, h, color_hex)
+    # Render with STL meshes and wireframe enhancement
+    fig = render_3d_model_with_stl(scene_parts, title, w, l, h, color_hex, item_type)
     
     # Convert type_counter to readable BOM and calculate weight
     bom = []

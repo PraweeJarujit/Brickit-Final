@@ -9,6 +9,7 @@ from collections import defaultdict
 # =========================================================
 BASE_COLOR_PDF = np.array([0.97, 0.90, 0.72]) 
 BASE_COLOR = "#FFF4F4"                
+EDGE_COLOR = "#A78F8F"                
 
 STL_FILES = {
     '01': 'STL/BRICKIT_01_corebrick_2x2x2_connector.stl',
@@ -264,7 +265,7 @@ def build_scene_parts(blocks_used, rh):
 
     return scene_parts, type_counter
 
-def render_3d_with_plotly(scene_parts, title, width, length, height):
+def render_3d_with_plotly(scene_parts, blocks_used, title, width, length, height):
     print("⏳ กำลังเรนเดอร์ 3D (Plotly)...")
     fig = go.Figure()
     all_verts = [p[0] for p in scene_parts]
@@ -276,7 +277,31 @@ def render_3d_with_plotly(scene_parts, title, width, length, height):
         k = np.arange(2, 3*num_tri, 3)
         fig.add_trace(go.Mesh3d(x=final_v[:, 0], y=final_v[:, 1], z=final_v[:, 2], i=i, j=j, k=k, color=BASE_COLOR, flatshading=True))
     
-    fig.update_layout(title=f"{title} | Size: {width}W x {length}D x {height}H", scene=dict(aspectmode='data'))
+    # เพิ่มเส้นขอบ (Edge) สำหรับแต่ละชิ้นส่วน
+    edge_x, edge_y, edge_z = [], [], []
+    for b in blocks_used:
+        xmin, xmax = b['x']*10, (b['x']+b['dx'])*10
+        ymin, ymax = b['y']*10, (b['y']+b['dy'])*10
+        zmin, zmax = b['z']*10, (b['z']+b['dz'])*10
+        
+        # กรอบล่าง
+        edge_x.extend([xmin, xmax, None, xmax, xmax, None, xmax, xmin, None, xmin, xmin, None])
+        edge_y.extend([ymin, ymin, None, ymin, ymax, None, ymax, ymax, None, ymax, ymin, None])
+        edge_z.extend([zmin, zmin, None, zmin, zmin, None, zmin, zmin, None, zmin, zmin, None])
+        
+        # กรอบบน
+        edge_x.extend([xmin, xmax, None, xmax, xmax, None, xmax, xmin, None, xmin, xmin, None])
+        edge_y.extend([ymin, ymin, None, ymin, ymax, None, ymax, ymax, None, ymax, ymin, None])
+        edge_z.extend([zmax, zmax, None, zmax, zmax, None, zmax, zmax, None, zmax, zmax, None])
+        
+        # เสาแนวตั้ง 4 มุม
+        edge_x.extend([xmin, xmin, None, xmax, xmax, None, xmax, xmax, None, xmin, xmin, None])
+        edge_y.extend([ymin, ymin, None, ymin, ymin, None, ymax, ymax, None, ymax, ymax, None])
+        edge_z.extend([zmin, zmax, None, zmin, zmax, None, zmin, zmax, None, zmin, zmax, None])
+
+    fig.add_trace(go.Scatter3d(x=edge_x, y=edge_y, z=edge_z, mode='lines', line=dict(color=EDGE_COLOR, width=2.5), hoverinfo='none', name='Edges'))
+    
+    fig.update_layout(title=f"{title} | Size: {width}W x {length}D x {height}H", scene=dict(aspectmode='data'), showlegend=False)
     return fig
 
 # =========================================================
@@ -317,6 +342,6 @@ def build_furniture():
         print_bom_summary(type_counter)
         
         # 2. เรนเดอร์ 3D
-        render_3d_with_plotly(scene_parts, "Perfect Shoe Rack", rw, rl, rh)
+        render_3d_with_plotly(scene_parts, blocks_data, "Perfect Shoe Rack", rw, rl, rh)
     else:
         print("⚠️ ไม่พบไฟล์ STL ในโฟลเดอร์ กรุณาตรวจสอบพาร์ทไฟล์!")

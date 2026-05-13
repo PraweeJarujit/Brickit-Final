@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "error": "cannot import name 'build_scene_parts' from 'Model_OrganizerBox' (c:\\Users\\iamre\\OneDrive\\Desktop\\Brickit_Final\\Model_Brickit_Real_brick\\Model_OrganizerBox.py)",
+  "bottle_caps_calculation": {
+    "total_bricks": 0,
+    "caps_per_brick": "Variable",
+    "total_bottle_caps": 0,
+    "caps_weight_kg": 0.0
+  }
+}

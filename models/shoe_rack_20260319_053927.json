@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "error": "No module named 'matplotlib'",
+  "bottle_caps_calculation": {
+    "total_bricks": 0,
+    "caps_per_brick": "Variable",
+    "total_bottle_caps": 0,
+    "caps_weight_kg": 0.0
+  }
+}

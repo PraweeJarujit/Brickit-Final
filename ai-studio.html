@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 
 <html class="light" lang="en">
 
@@ -24,60 +24,114 @@
 
 <style>
 
-    * { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+    *, *::before, *::after { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
 
     .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
-
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
     .img-interactive-fade { animation: imgFadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
-
     @keyframes imgFadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
-
     @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
-
     @keyframes slideInLeft { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
-
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-
     .animate-slide-in-right { animation: slideInRight 0.3s ease-out; }
-
     .animate-slide-in-left { animation: slideInLeft 0.3s ease-out; }
-
     .animate-pulse { animation: pulse 2s infinite; }
-
     .animate-spin { animation: spin 1s linear infinite; }
-
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
     .chat-session-item { transition: all 0.2s ease; }
-
     .chat-session-item:hover { transform: translateX(-2px); }
-
     button { transition: all 0.2s ease; }
-
     button:active { transform: scale(0.95); }
-
     input:focus { outline: none; box-shadow: 0 0 0 2px rgba(25, 230, 25, 0.2); }
-
     .thai-text { font-family: "Noto Sans Thai", "Noto Sans", sans-serif; line-height: 1.6; letter-spacing: 0.02em; }
-
     .response-content { min-height: 1.5rem; line-height: 1.6; }
-
     .backdrop-blur-sm { backdrop-filter: blur(4px); }
-
     .shadow-professional { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
-
     .gradient-text { background: linear-gradient(135deg, #19e619 0%, #0e8b0e 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-
     .mic-recording { background-color: #ef4444 !important; color: white !important; animation: pulse-red 1.5s infinite; }
-
     @keyframes pulse-red { 0%, 100% { background-color: #ef4444 !important; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { background-color: #dc2626 !important; box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } }
 
+    /* Plotly */
+    #plotlyViewer { width: 100% !important; height: 100% !important; }
+    .js-plotly-plot .plotly .main-svg { width: 100% !important; height: 100% !important; background: transparent !important; }
+
+    /* Right column: full-height relative container, 3D fills it entirely */
+    .viewer-col {
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+        background: #f0f4f0;
+    }
+    .dark .viewer-col { background: #0d1a0d; }
+
+    /* Dot grid behind everything */
+    .viewer-col > .dot-grid-bg {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background-image: radial-gradient(#19e619 1px, transparent 1px);
+        background-size: 24px 24px;
+        opacity: 0.18;
+    }
+    .dark .viewer-col > .dot-grid-bg { opacity: 0.08; }
+
+    /* 3D canvas fills the ENTIRE right column */
+    #viewerContainer {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Engineering Report floats as overlay at the bottom */
+    #reportPanelOuter {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(231,243,231,0.8);
+        box-shadow: 0 -4px 24px rgba(0,0,0,0.08);
+    }
+    .dark #reportPanelOuter {
+        background: rgba(18,30,18,0.95);
+        border-top-color: rgba(42,74,42,0.8);
+        box-shadow: 0 -4px 24px rgba(0,0,0,0.3);
+    }
+
+    /* Clickable header strip */
+    #reportToggleHeader {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        cursor: pointer;
+        user-select: none;
+    }
+    #reportToggleHeader:hover { background: rgba(25,230,25,0.06); }
+
+    /* Collapsible body — height driven by JS */
+    #reportPanelBody { overflow: hidden; }
+
+    /* Chevron rotation */
+    #reportChevron {
+        display: inline-block;
+        transition: transform 0.35s ease;
+    }
+    #reportChevron.collapsed { transform: rotate(180deg); }
+
+    /* Mobile */
+    @media (max-width: 1023px) {
+        .chat-col { height: 42vh; min-height: 260px; }
+        .viewer-col { height: 58vh; }
+    }
 </style>
 
 </head>
@@ -164,7 +218,7 @@
 
     
 
-    <div class="col-span-12 lg:col-span-4 flex flex-col h-[50vh] lg:h-full overflow-hidden border-b lg:border-b-0 lg:border-r border-[#e7f3e7] dark:border-[#2a4a2a] bg-white dark:bg-surface-dark relative lg:sticky lg:top-0">
+    <div class="col-span-12 lg:col-span-4 chat-col flex flex-col h-[42vh] lg:h-full overflow-hidden border-b lg:border-b-0 lg:border-r border-[#e7f3e7] dark:border-[#2a4a2a] bg-white dark:bg-surface-dark relative lg:sticky lg:top-0">
 
         <div class="p-4 pb-2 shrink-0 border-b border-[#e7f3e7] dark:border-[#2a4a2a]">
 
@@ -263,13 +317,13 @@
 
 
 
-                <button type="button" onclick="showInlineColorPicker(event)" class="chip-btn flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-accent-green-light dark:bg-accent-green-dark px-3 hover:bg-primary/20 transition">
-
-                    <span class="text-sm">🎨</span>
-
-                    <span class="text-text-main dark:text-white text-xs font-bold">เลือกสี</span>
-
-                </button>
+                <div class="relative flex items-center">
+                    <button type="button" onclick="document.getElementById('nativeColorPicker').click()" class="chip-btn flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-accent-green-light dark:bg-accent-green-dark px-3 hover:bg-primary/20 transition">
+                        <span class="text-sm">🎨</span>
+                        <span class="text-text-main dark:text-white text-xs font-bold">เลือกสี</span>
+                    </button>
+                    <input type="color" id="nativeColorPicker" class="absolute opacity-0 pointer-events-none w-0 h-0" style="bottom: 0; left: 0;">
+                </div>
 
             </div>
 
@@ -303,104 +357,71 @@
 
 
 
-    <div class="col-span-12 lg:col-span-8 flex flex-col min-h-[60vh] lg:h-full overflow-hidden relative">
+    <div class="col-span-12 lg:col-span-8 viewer-col">
 
-        <div id="viewerContainer" class="flex-1 relative bg-[#f0f4f0] dark:bg-[#0d1a0d] overflow-hidden group min-h-[40vh] md:min-h-[400px]">
+        <!-- Dot grid behind 3D canvas -->
+        <div class="dot-grid-bg"></div>
 
-            <div class="absolute inset-0 opacity-20 dark:opacity-10 pointer-events-none z-0" style="background-image: radial-gradient(#19e619 1px, transparent 1px); background-size: 24px 24px;"></div>
-
-            
+        <!-- 3D canvas: absolute inset-0, fills entire right column -->
+        <div id="viewerContainer">
 
             <div id="plotlyLoadingState" class="absolute inset-0 flex items-center justify-center z-20">
-
                 <div class="text-center text-gray-500 dark:text-gray-400">
-
                     <div class="size-16 mx-auto mb-4 rounded-full bg-accent-green-light dark:bg-accent-green-dark flex items-center justify-center text-primary animate-pulse">
-
                         <span class="material-symbols-outlined text-[32px]">view_in_ar</span>
-
                     </div>
-
                     <p>รอข้อมูลจาก AI เพื่อสร้างแบบจำลอง 3 มิติ...</p>
-
                 </div>
-
             </div>
 
-            
-
-            <div id="plotlyViewer" class="absolute inset-0 w-full h-full z-10 flex items-center justify-center"></div>
+            <div id="plotlyViewer" class="absolute inset-0 w-full h-full z-10"></div>
 
         </div>
 
+        <!-- Engineering Report: overlay at bottom, collapsible -->
+        <div id="reportPanelOuter">
 
-
-        <div class="h-auto shrink-0 bg-surface-light dark:bg-surface-dark border-t border-[#e7f3e7] dark:border-[#2a4a2a] p-6">
-
-            <div class="flex items-center justify-between mb-4">
-
+            <!-- Header: always visible, click to toggle -->
+            <div id="reportToggleHeader" onclick="toggleReport()">
                 <div class="flex items-center gap-2">
-
-                    <span class="material-symbols-outlined text-primary">engineering</span>
-
-                    <h3 class="text-lg font-bold text-text-main dark:text-white">Engineering Report</h3>
-
+                    <span class="material-symbols-outlined text-primary text-[18px]">engineering</span>
+                    <h3 class="text-sm font-bold text-text-main dark:text-white">Engineering Report</h3>
+                    <span id="reportStatusBadge" class="text-xs font-medium px-2 py-0.5 rounded bg-accent-green-light dark:bg-accent-green-dark text-primary">Awaiting AI</span>
                 </div>
-
-                <span class="text-xs font-medium px-2 py-1 rounded bg-accent-green-light dark:bg-accent-green-dark text-primary">Status: Awaiting AI</span>
-
+                <span id="reportChevron" class="material-symbols-outlined text-gray-400 text-[20px]">expand_less</span>
             </div>
 
+            <!-- Collapsible body -->
+            <div id="reportPanelBody">
+                <div class="px-4 pb-4 overflow-y-auto custom-scrollbar" style="max-height:36vh;">
 
+                    <div id="engineeringReportContent" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-background-light dark:bg-background-dark rounded-xl p-4 border border-[#e7f3e7] dark:border-[#2a4a2a] flex flex-col gap-3">
+                            <div class="flex items-center justify-between"><h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Bill of Materials</h4><span class="material-symbols-outlined text-gray-400 text-sm">inventory_2</span></div>
+                            <p class="text-sm text-gray-500 text-center py-4">Waiting for model generation...</p>
+                        </div>
+                        <div class="bg-background-light dark:bg-background-dark rounded-xl p-4 border border-[#e7f3e7] dark:border-[#2a4a2a] flex flex-col gap-3">
+                            <div class="flex items-center justify-between"><h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Color Recipe</h4><span class="material-symbols-outlined text-gray-400 text-sm">palette</span></div>
+                            <p class="text-sm text-gray-500 text-center py-4">Waiting for model generation...</p>
+                        </div>
+                        <div class="bg-background-light dark:bg-background-dark rounded-xl p-4 border border-[#e7f3e7] dark:border-[#2a4a2a] flex items-center justify-between relative overflow-hidden">
+                            <div class="flex flex-col gap-1 z-10">
+                                <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Eco Impact</h4>
+                                <div class="flex items-baseline gap-1"><span class="text-3xl font-black text-gray-400">--</span><span class="text-sm font-bold text-text-main dark:text-white">caps</span></div>
+                                <p class="text-xs text-text-main dark:text-white">Plastic waste recycled</p>
+                            </div>
+                        </div>
+                    </div>
 
-            <div id="engineeringReportContent" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                <div class="bg-background-light dark:bg-background-dark rounded-xl p-4 border border-[#e7f3e7] dark:border-[#2a4a2a] flex flex-col gap-3">
-
-                    <div class="flex items-center justify-between"><h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Bill of Materials</h4><span class="material-symbols-outlined text-gray-400 text-sm">inventory_2</span></div>
-
-                    <p class="text-sm text-gray-500 text-center py-4">Waiting for model generation...</p>
-
-                </div>
-
-                <div class="bg-background-light dark:bg-background-dark rounded-xl p-4 border border-[#e7f3e7] dark:border-[#2a4a2a] flex flex-col gap-3">
-
-                    <div class="flex items-center justify-between"><h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Color Recipe</h4><span class="material-symbols-outlined text-gray-400 text-sm">palette</span></div>
-
-                    <p class="text-sm text-gray-500 text-center py-4">Waiting for model generation...</p>
-
-                </div>
-
-                <div class="bg-background-light dark:bg-background-dark rounded-xl p-4 border border-[#e7f3e7] dark:border-[#2a4a2a] flex items-center justify-between relative overflow-hidden">
-
-                    <div class="flex flex-col gap-1 z-10">
-
-                        <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Eco Impact</h4>
-
-                        <div class="flex items-baseline gap-1"><span class="text-3xl font-black text-gray-400">--</span><span class="text-sm font-bold text-text-main dark:text-white">caps</span></div>
-
-                        <p class="text-xs text-text-main dark:text-white">Plastic waste recycled</p>
-
+                    <div class="mt-4 flex flex-wrap justify-end gap-3">
+                        <button id="saveDraftBtn" class="px-4 py-2 rounded-lg border border-[#e7f3e7] dark:border-[#2a4a2a] text-text-main dark:text-white font-bold text-sm hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">Save Draft</button>
+                        <button id="downloadJsonBtn" onclick="window.downloadModelJSON()" class="px-4 py-2 rounded-lg border border-[#e7f3e7] dark:border-[#2a4a2a] text-text-main dark:text-white font-bold text-sm hover:bg-gray-50 dark:hover:bg-white/5 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">download</span> Download JSON
+                        </button>
+                        <button id="addToCartBtn" class="px-4 py-2 rounded-lg bg-primary text-text-main font-bold text-sm shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-0.5 transition-all flex items-center gap-2">Add to Cart <span class="material-symbols-outlined text-[18px]">shopping_cart</span></button>
                     </div>
 
                 </div>
-
-            </div>
-
-
-
-            <div class="mt-6 flex justify-end gap-4">
-
-                <button id="saveDraftBtn" class="px-6 py-2.5 rounded-lg border border-[#e7f3e7] dark:border-[#2a4a2a] text-text-main dark:text-white font-bold text-sm hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">Save Draft</button>
-
-                <button id="downloadJsonBtn" onclick="window.downloadModelJSON()" class="px-6 py-2.5 rounded-lg border border-[#e7f3e7] dark:border-[#2a4a2a] text-text-main dark:text-white font-bold text-sm hover:bg-gray-50 dark:hover:bg-white/5 transition-colors flex items-center gap-2">
-
-                    <span class="material-symbols-outlined text-[18px]">download</span> Download JSON
-
-                </button>
-
-                <button id="addToCartBtn" class="px-6 py-2.5 rounded-lg bg-primary text-text-main font-bold text-sm shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-0.5 transition-all flex items-center gap-2">Add to Cart <span class="material-symbols-outlined text-[18px]">shopping_cart</span></button>
-
             </div>
 
         </div>
@@ -571,29 +592,20 @@
 
     
 
-    // --- เปลี่ยนแปลงที่ 1: เพิ่มคำสั่งบังคับให้ระบบใช้รหัส Hex เท่านั้น ---
-
-    const systemPrompt = `You are BrickBot, an AI furniture design consultant for BRICKIT.
-
-CRITICAL INSTRUCTIONS:
-1. LANGUAGE: Reply in same language as user (If Thai, end with ครับ/ค่ะ).
-2. REQUIREMENTS: You need Product type, Width, Length, Height, and Color. Ask if missing.
-3. EXACT DIMENSIONS: You MUST extract and use EXACT numbers provided by user for width, length, and height. DO NOT invent numbers or use examples.
-4. COLOR: Use HEX CODE (e.g., "#FFFFFF").
-5. GENERATE: When all requirements are met, output JSON block below to trigger 3D generation.
-
-REQUIRED JSON FORMAT:
-\`\`\`json
-{
-  "generate_3d": true,
-  "product_type": "shelf",
-  "width": <exact_user_width_number>,
-  "length": <exact_user_length_number>,
-  "height": <exact_user_height_number>,
-  "color": "<hex_color>",
-  "has_walls": false
-}
-\`\`\``;
+     // Simplified strict system prompt — chat text only, JSON always at bottom
+     const systemPrompt = `คุณคือ BrickBot ผู้ช่วยออกแบบเฟอร์นิเจอร์ BRICKIT
+ กฎ:
+ 1. ตอบภาษาไทย สั้นๆ เป็นกันเอง
+ 2. ห้ามอธิบายขั้นตอน หรือพูดคำว่า "JSON"
+ 3. JSON ต้องอยู่บรรทล泸 lowest โดยไม่มีข้อความต่อท้าย
+ รูปแบบ:
+ \`\`\`json
+ {"generate_3d":true,"product_type":"shelf","width":80,"length":40,"height":90,"color":"#FFFFFF","has_walls":false}
+ \`\`\`
+ ตัวอย่าง: ได้เลยครับ ปรับขนาดให้แล้วครับ
+ \`\`\`json
+ {"generate_3d":true,"product_type":"shelf","width":120,"length":40,"height":90,"color":"#FF0000","has_walls":false}
+ \`\`\``;
 
     let messages = [{ role: 'system', content: systemPrompt }];
 
@@ -1419,6 +1431,14 @@ REQUIRED JSON FORMAT:
 
         });
 
+        const nativeColorPicker = document.getElementById('nativeColorPicker');
+        if (nativeColorPicker) {
+            nativeColorPicker.addEventListener('input', function(e) {
+                const hex = e.target.value.toUpperCase();
+                quickPrompt(`ขอเปลี่ยนสีโมเดลเป็นสี ${hex} ครับ`);
+            });
+        }
+
     }
 
 
@@ -1657,7 +1677,7 @@ REQUIRED JSON FORMAT:
 
         if (pointsDisplay) {
 
-            pointsDisplay.textContent = `${brickitPoints} Points`;
+            pointsDisplay.querySelector('span:last-child').textContent = `${brickitPoints} Points`;
 
         }
 
@@ -1721,7 +1741,7 @@ REQUIRED JSON FORMAT:
 
         const sidebar = document.getElementById('chatHistorySidebar');
 
-        const panel = sidebar.querySelector('div > div');
+        const panel = sidebar.querySelector('#chatHistorySidebar > div');
 
         sidebar.classList.remove('hidden');
 
@@ -1737,7 +1757,7 @@ REQUIRED JSON FORMAT:
 
         const sidebar = document.getElementById('chatHistorySidebar');
 
-        const panel = sidebar.querySelector('div > div');
+        const panel = sidebar.querySelector('#chatHistorySidebar > div');
 
         panel.classList.add('translate-x-full');
 
@@ -1780,8 +1800,6 @@ REQUIRED JSON FORMAT:
         if (save) {
 
             saveCurrentMessage('user', text);
-
-            messages.push({ role: 'user', content: text });
 
         }
 
@@ -1919,81 +1937,104 @@ REQUIRED JSON FORMAT:
 
 
 
-    async function sendToLLM(userText) {
+     async function sendToLLM(userText) {
 
-        messages.push({ role: 'user', content: userText });
+         messages.push({ role: 'user', content: userText });
 
-        const bubble = createBotBubble();
+         const bubble = createBotBubble();
 
-        bubble.textContent = 'Thinking...';
-
-
-
-        try {
-
-            const response = await callBackendAPI(userText, bubble);
+         bubble.textContent = 'Thinking...';
 
 
 
-            const jsonMatch = response.match(/\{[\s\S]*?"generate_3d"\s*:\s*true[\s\S]*?\}/);
+         try {
 
-            
-
-            let finalContentToSave = response;
+             const response = await callBackendAPI(userText, bubble);
 
 
 
-            if (jsonMatch) {
+             // ── Step A: Extract JSON (markdown block first, then raw) ──
+             let jsonStr = null;
+             let jsonMatch = null;
 
-                let parsedData = null;
-
-                try {
-
-                    parsedData = JSON.parse(jsonMatch[0]);
-
-                    
-
-                    let cleanText = response.replace(/```json[\s\S]*?```/g, "").replace(jsonMatch[0], "").trim();
-
-                    if (cleanText.length < 5) cleanText = "เข้าใจแล้วครับคุณลูกค้า! กำลังประมวลผลการออกแบบ 3 มิติให้ครับ กรุณารอสักครู่นะครับ 🚀";
-
-                    
-
-                    bubble.textContent = cleanText;
-
-                    renderGeneratedModel(parsedData);
+             const markdownRegex = /```json\s*([\s\S]*?)\s*```/;
+             jsonMatch = response.match(markdownRegex);
+             if (jsonMatch) {
+                 jsonStr = jsonMatch[1].trim();
+             } else {
+                 const rawRegex = /(\{\s*"generate_3d"\s*:\s*true[\s\S]*?\})/;
+                 jsonMatch = response.match(rawRegex);
+                 if (jsonMatch) {
+                     jsonStr = jsonMatch[1].trim();
+                 }
+             }
 
 
 
-                    finalContentToSave = cleanText;
+             let cleanText = response;
+             let parsedData = null;
 
 
 
-                } catch (e) {
+             if (jsonStr && jsonMatch) {
 
-                    finalContentToSave = response;
-
-                }
-
-            }
-
+                 // ── Step B: Remove the matched JSON block from response ──
+                 cleanText = response.substring(0, jsonMatch.index) +
+                            response.substring(jsonMatch.index + jsonMatch[0].length);
+                 cleanText = cleanText.trim();
 
 
-            messages.push({ role: 'assistant', content: finalContentToSave });
 
-            saveCurrentMessage('assistant', finalContentToSave);
+                 // ── Step C: Fallback Thai message if cleanText is too short ──
+                 if (cleanText.length < 5) {
+                     cleanText = "จัดให้ตามคำขอครับ! กำลังสร้างโมเดล 3D 🚀";
+                 }
 
-            
 
-        } catch (err) { 
 
-            bubble.textContent = 'ขออภัย ระบบขัดข้องครับ';
+                 // ── Step E: Parse JSON ──
+                 try {
+                     parsedData = JSON.parse(jsonStr);
+                 } catch (e) {
+                     console.error('JSON parse error:', e);
+                     parsedData = null;
+                 }
 
-            console.error('LLM Error:', err);
+             } else {
+                 // No JSON found — keep full response as cleanText
+                 cleanText = response;
+             }
 
-        }
 
-    }
+
+             // ── Step D: Display ONLY cleanText in chat bubble ──
+             bubble.textContent = cleanText;
+
+
+
+             // ── Step E: Render 3D model if we have valid JSON ──
+             if (parsedData) {
+                 renderGeneratedModel(parsedData);
+             }
+
+
+
+             // ── Step F: Save ONLY cleanText to chat history ──
+             messages.push({ role: 'assistant', content: cleanText });
+
+             saveCurrentMessage('assistant', cleanText);
+
+
+
+         } catch (err) {
+
+             bubble.textContent = 'ขออภัย ระบบขัดข้องครับ';
+
+             console.error('LLM Error:', err);
+
+         }
+
+     }
 
 
 
@@ -2034,106 +2075,54 @@ REQUIRED JSON FORMAT:
 
 
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-
-
-
             const modelData = await response.json();
-
-
 
             if (modelData.status === 'success' && modelData.plotly_json) {
 
                 window.currentModelData = modelData;
 
-                
-
                 const layoutOverride = {
-
-                    ...(modelData.plotly_json.layout || {}),
-
-                    autosize: false,
-
-                    width: '80%',
-
-                    height: '80%',
-
-                    margin: { l: 0, r: 0, t: 0, b: 0, pad: 0 },
-
+                    autosize: true,
+                    margin: { l: 0, r: 0, t: 0, b: 0 },
                     paper_bgcolor: 'rgba(0,0,0,0)',
-
                     plot_bgcolor: 'rgba(0,0,0,0)',
-
                     scene: {
-
-                        center: { x: 0, y: 0, z: 0 },
-
+                        ...(modelData.plotly_json.layout?.scene || {}),
+                        bgcolor: 'rgba(0,0,0,0)',
+                        aspectmode: 'auto',
+                        dragmode: 'orbit',
                         camera: {
-
-                            eye: { x: 1.5, y: 1.5, z: 1.5 },
-
-                            center: { x: 0, y: 0, z: 0 }
-
-                        }
-
+                            eye: { x: 0.9, y: 0.9, z: 0.9 },
+                            center: { x: 0, y: 0, z: 0 },
+                            up: { x: 0, y: 0, z: 1 }
+                        },
+                        xaxis: { ...(modelData.plotly_json.layout?.scene?.xaxis || {}), showgrid: true, showline: true, showticklabels: true, gridcolor: 'rgba(25,230,25,0.3)', linecolor: 'rgba(25,230,25,0.6)', tickfont: { size: 13, color: '#19e619' }, ticksuffix: 'mm', title: { text: 'Width (mm)', font: { size: 12 } } },
+                        yaxis: { ...(modelData.plotly_json.layout?.scene?.yaxis || {}), showgrid: true, showline: true, showticklabels: true, gridcolor: 'rgba(25,230,25,0.3)', linecolor: 'rgba(25,230,25,0.6)', tickfont: { size: 13, color: '#19e619' }, ticksuffix: 'mm', title: { text: 'Length (mm)', font: { size: 12 } } },
+                        zaxis: { ...(modelData.plotly_json.layout?.scene?.zaxis || {}), showgrid: true, showline: true, showticklabels: true, gridcolor: 'rgba(25,230,25,0.3)', linecolor: 'rgba(25,230,25,0.6)', tickfont: { size: 13, color: '#19e619' }, ticksuffix: 'mm', title: { text: 'Height (mm)', font: { size: 12 } } }
                     }
-
                 };
 
-
-
-                if(plotlyLoadingState) plotlyLoadingState.style.display = 'none';
-
-
-
-                const modelContainer = document.getElementById('plotlyViewer');
-
-                modelContainer.style.width = '100%';
-
-                modelContainer.style.height = '100%';
-
-                modelContainer.style.position = 'relative';
-
-                modelContainer.style.overflow = 'hidden';
-
-                modelContainer.style.display = 'flex';
-
-                modelContainer.style.alignItems = 'center';
-
-                modelContainer.style.justifyContent = 'center';
-
-
+                if (plotlyLoadingState) plotlyLoadingState.style.display = 'none';
 
                 Plotly.newPlot('plotlyViewer', modelData.plotly_json.data, layoutOverride, {
-
                     responsive: true,
-
-                    displayModeBar: false,
-
-                    scrollZoom: true,
-
-                    doubleClick: 'reset'
-
-                }).then(() => {
-
-                    setTimeout(() => {
-
-                        const gd = document.getElementById('plotlyViewer').querySelector('.plotly');
-
-                        if (gd) {
-
-                            gd.style.cursor = 'grab';
-
-                            gd.addEventListener('mousedown', () => { gd.style.cursor = 'grabbing'; });
-
-                            gd.addEventListener('mouseup', () => { gd.style.cursor = 'grab'; });
-
-                        }
-
-                    }, 500);
-
+                    displayModeBar: true,
+                    displaylogo: false,
+                    scrollZoom: true
+                }).then(gd => {
+                    gd.style.cursor = 'grab';
+                    gd.addEventListener('mousedown', () => { gd.style.cursor = 'grabbing'; });
+                    gd.addEventListener('mouseup', () => { gd.style.cursor = 'grab'; });
+                    setTimeout(() => Plotly.Plots.resize('plotlyViewer'), 100);
                 });
 
-
+                // Silently update the system prompt so the AI remembers the exact current model state
+                if (messages.length > 0 && messages[0].role === 'system') {
+                    const d = modelData.dimensions || {width: payload.width, length: payload.length, height: payload.height};
+                    const c = payload.color || '#FFFFFF';
+                    const p = payload.product_type || 'shelf';
+                    messages[0].content = systemPrompt + `\n\n[สถานะโมเดลปัจจุบัน: ผู้ใช้กำลังดู ${p} ขนาด กว้าง:${d.width}, ยาว:${d.length}, สูง:${d.height} สี:${c}]`;
+                }
 
                 updateEngineeringReport(modelData, payload);
 
@@ -2477,7 +2466,7 @@ REQUIRED JSON FORMAT:
 
         
 
-        const statusBadge = document.querySelector('.bg-accent-green-light.text-primary.px-2.py-1');
+        const statusBadge = document.getElementById('reportStatusBadge');
 
         if(statusBadge) {
 
@@ -2486,6 +2475,15 @@ REQUIRED JSON FORMAT:
             statusBadge.className = 'text-xs font-medium px-2 py-1 rounded bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800';
 
         }
+
+        // Update stored height so toggle expand works after content changes
+        setTimeout(() => {
+            const body = document.getElementById('reportPanelBody');
+            if (body && reportOpen) {
+                reportNaturalHeight = body.scrollHeight;
+                body.style.height = 'auto';
+            }
+        }, 50);
 
     }
 
@@ -2784,12 +2782,56 @@ REQUIRED JSON FORMAT:
 
 
     window.quickPrompt = quickPrompt;
-
-    window.selectInlineColor = selectInlineColor;
-
-    window.showInlineColorPicker = showInlineColorPicker;
-
     window.toggleFurnitureMenu = toggleFurnitureMenu;
+
+    // ── Engineering Report toggle ──
+    let reportOpen = true;
+    // Use a stored natural height so expand always works
+    let reportNaturalHeight = 0;
+
+    (function initReport() {
+        const body = document.getElementById('reportPanelBody');
+        if (!body) return;
+        body.style.transition = 'height 0.38s cubic-bezier(0.4,0,0.2,1)';
+        // Measure after full paint
+        setTimeout(() => {
+            reportNaturalHeight = body.scrollHeight;
+            body.style.height = reportNaturalHeight + 'px';
+        }, 100);
+    })();
+
+    function toggleReport() {
+        const body = document.getElementById('reportPanelBody');
+        const chevron = document.getElementById('reportChevron');
+        if (!body) return;
+
+        if (reportOpen) {
+            // Snapshot current height before collapsing
+            reportNaturalHeight = body.scrollHeight;
+            body.style.height = reportNaturalHeight + 'px';
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => { body.style.height = '0px'; });
+            });
+            chevron.classList.add('collapsed');
+            reportOpen = false;
+        } else {
+            // Expand to stored natural height
+            body.style.height = reportNaturalHeight + 'px';
+            body.addEventListener('transitionend', function onEnd() {
+                body.style.height = 'auto';
+                body.removeEventListener('transitionend', onEnd);
+            });
+            chevron.classList.remove('collapsed');
+            reportOpen = true;
+        }
+
+        setTimeout(() => {
+            if (window.Plotly && document.querySelector('#plotlyViewer .js-plotly-plot')) {
+                Plotly.Plots.resize('plotlyViewer');
+            }
+        }, 420);
+    }
+    window.toggleReport = toggleReport;
 
 })();
 
