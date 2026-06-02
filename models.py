@@ -169,3 +169,20 @@ class UserActivity(Base):
 
 # เพิ่มความสัมพันธ์ activities ใน User model
 User.activities = relationship("UserActivity", back_populates="user")
+
+# 13. ตารางสต็อกอิฐตามสี (BrickInventory) - Strict color inventory system
+class BrickInventory(Base):
+    __tablename__ = "brick_inventory"
+    id = Column(Integer, primary_key=True, index=True)
+    part_id = Column(String, index=True)  # e.g., '01', '02', '03', etc.
+    part_name = Column(String)  # e.g., 'BRICKIT_01_corebrick_2x2x2_connector'
+    color_hex = Column(String, index=True)  # e.g., '#FFFFFF', '#3B3B3B'
+    color_name = Column(String)  # e.g., 'Snow White', 'Into the Night'
+    stock_quantity = Column(Integer, default=0)
+    reserved_quantity = Column(Integer, default=0)  # For orders in progress
+    low_stock_threshold = Column(Integer, default=100)
+    last_updated = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    
+    @property
+    def available_quantity(self):
+        return self.stock_quantity - self.reserved_quantity

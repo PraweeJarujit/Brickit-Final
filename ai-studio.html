@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html class="light" lang="en">
 
@@ -318,11 +318,40 @@
 
 
                 <div class="relative flex items-center">
-                    <button type="button" onclick="document.getElementById('nativeColorPicker').click()" class="chip-btn flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-accent-green-light dark:bg-accent-green-dark px-3 hover:bg-primary/20 transition">
+                    <button type="button" id="colorPickerBtn" class="chip-btn flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-accent-green-light dark:bg-accent-green-dark px-3 hover:bg-primary/20 transition">
                         <span class="text-sm">🎨</span>
                         <span class="text-text-main dark:text-white text-xs font-bold">เลือกสี</span>
                     </button>
-                    <input type="color" id="nativeColorPicker" class="absolute opacity-0 pointer-events-none w-0 h-0" style="bottom: 0; left: 0;">
+                    <!-- Floating Color Palette -->
+                    <div id="colorPaletteDropdown" class="hidden absolute bottom-full left-0 mb-2 p-3 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 z-50 min-w-[200px]">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">สีมาตรฐานโรงงาน</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" class="color-option flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition" data-color="#FFFFFF" data-name="Snow White">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: #FFFFFF; border: 2px solid #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.1); flex-shrink: 0;"></div>
+                                <span class="text-[10px] text-gray-600 dark:text-gray-300">Snow White</span>
+                            </button>
+                            <button type="button" class="color-option flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition" data-color="#3B3B3B" data-name="Into the Night">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: #3B3B3B; border: 2px solid #4B4B4B; box-shadow: 0 1px 2px rgba(0,0,0,0.1); flex-shrink: 0;"></div>
+                                <span class="text-[10px] text-gray-600 dark:text-gray-300">Into the Night</span>
+                            </button>
+                            <button type="button" class="color-option flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition" data-color="#C87063" data-name="Terracotta">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: #C87063; border: 2px solid #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.1); flex-shrink: 0;"></div>
+                                <span class="text-[10px] text-gray-600 dark:text-gray-300">Terracotta</span>
+                            </button>
+                            <button type="button" class="color-option flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition" data-color="#F3CD71" data-name="Buttercup Cream">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: #F3CD71; border: 2px solid #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.1); flex-shrink: 0;"></div>
+                                <span class="text-[10px] text-gray-600 dark:text-gray-300">Buttercup Cream</span>
+                            </button>
+                            <button type="button" class="color-option flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition" data-color="#AEB575" data-name="Solid Mat">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: #AEB575; border: 2px solid #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.1); flex-shrink: 0;"></div>
+                                <span class="text-[10px] text-gray-600 dark:text-gray-300">Solid Mat</span>
+                            </button>
+                            <button type="button" class="color-option flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition" data-color="#9BA2B3" data-name="Blue Piramid">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: #9BA2B3; border: 2px solid #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.1); flex-shrink: 0;"></div>
+                                <span class="text-[10px] text-gray-600 dark:text-gray-300">Blue Piramid</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -592,20 +621,19 @@
 
     
 
-     // Simplified strict system prompt — chat text only, JSON always at bottom
-     const systemPrompt = `คุณคือ BrickBot ผู้ช่วยออกแบบเฟอร์นิเจอร์ BRICKIT
- กฎ:
- 1. ตอบภาษาไทย สั้นๆ เป็นกันเอง
- 2. ห้ามอธิบายขั้นตอน หรือพูดคำว่า "JSON"
- 3. JSON ต้องอยู่บรรทล泸 lowest โดยไม่มีข้อความต่อท้าย
- รูปแบบ:
- \`\`\`json
- {"generate_3d":true,"product_type":"shelf","width":80,"length":40,"height":90,"color":"#FFFFFF","has_walls":false}
- \`\`\`
- ตัวอย่าง: ได้เลยครับ ปรับขนาดให้แล้วครับ
- \`\`\`json
- {"generate_3d":true,"product_type":"shelf","width":120,"length":40,"height":90,"color":"#FF0000","has_walls":false}
- \`\`\``;
+     // Strict system prompt — Friendly Thai salesperson, 1-2 sentences max
+     const systemPrompt = `คุณคือ BrickBot พนักงานขาย BRICKIT ที่เป็นกันเอง
+
+กฎ:
+1. ตอบภาษาไทยสั้นๆ 1-2 ประโยค เป็นกันเองเหมือนคุยกับลูกค้า ห้ามใช้ศัพท์เทคนิค
+2. ห้ามพูดถึง "JSON" "โค้ด" "พารามิเตอร์" เด็ดขาด
+3. ถ้าผู้ใช้สั่งแก้ไขขนาดหรือสี (เช่น เพิ่มขนาด, ลดขนาด, เปลี่ยนสี) คุณ **ต้อง** คืนค่าเป็น JSON โค้ดบล็อกที่อัปเดตค่าใหม่แล้วเสมอ ห้ามตอบแค่ตัวหนังสือเด็ดขาด
+4. วาง JSON ไว้บรรทัดล่างสุดเท่านั้น ห้ามมีข้อความต่อท้าย
+
+รูปแบบ JSON:
+\`\`\`json
+{"generate_3d":true,"product_type":"shelf","width":80,"length":40,"height":90,"color":"#FFFFFF","has_walls":false}
+\`\`\``;
 
     let messages = [{ role: 'system', content: systemPrompt }];
 
@@ -772,6 +800,7 @@
         
 
         window.currentModelData = null;
+        window.currentModelParams = null;
 
         if (plotlyViewer) {
 
@@ -979,7 +1008,9 @@
 
         clearChatDisplay();
 
-        
+        // Clear global model state to prevent cross-chat contamination
+        window.currentModelData = null;
+        window.currentModelParams = null;
 
         const welcomeMsg = document.getElementById('welcomeMessage');
 
@@ -1431,11 +1462,33 @@
 
         });
 
-        const nativeColorPicker = document.getElementById('nativeColorPicker');
-        if (nativeColorPicker) {
-            nativeColorPicker.addEventListener('input', function(e) {
-                const hex = e.target.value.toUpperCase();
-                quickPrompt(`ขอเปลี่ยนสีโมเดลเป็นสี ${hex} ครับ`);
+        // Custom Fixed Color Palette Logic
+        const colorPickerBtn = document.getElementById('colorPickerBtn');
+        const colorPaletteDropdown = document.getElementById('colorPaletteDropdown');
+        
+        if (colorPickerBtn && colorPaletteDropdown) {
+            // Toggle dropdown on button click
+            colorPickerBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                colorPaletteDropdown.classList.toggle('hidden');
+            });
+            
+            // Handle color selection
+            const colorOptions = colorPaletteDropdown.querySelectorAll('.color-option');
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const colorName = this.getAttribute('data-name');
+                    quickPrompt(`ขอเปลี่ยนสีเป็นสี ${colorName} ครับ`);
+                    colorPaletteDropdown.classList.add('hidden');
+                });
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!colorPaletteDropdown.contains(e.target) && !colorPickerBtn.contains(e.target)) {
+                    colorPaletteDropdown.classList.add('hidden');
+                }
             });
         }
 
@@ -1831,7 +1884,8 @@
 
 
 
-    async function callBackendAPI(userText, bubbleElement) {
+    // messagesForAPI — the already-prepared messages array to send (built by sendToLLM)
+    async function callBackendAPI(messagesForAPI, bubbleElement) {
 
         const response = await fetch('/api/chat', {
 
@@ -1839,7 +1893,7 @@
 
             headers: { 'Content-Type': 'application/json' },
 
-            body: JSON.stringify({ messages: messages })
+            body: JSON.stringify({ messages: messagesForAPI })
 
         });
 
@@ -1939,6 +1993,25 @@
 
      async function sendToLLM(userText) {
 
+         // ── Build the API payload (with hidden injection if a model exists) ──
+         // Deep-copy current history so the global array stays untouched.
+         const apiMessages = JSON.parse(JSON.stringify(messages));
+
+         // Push clean user message to API payload
+         apiMessages.push({ role: 'user', content: userText });
+
+         // If model exists, push URGENT system instruction AFTER user message to force JSON output
+         if (window.currentModelData && window.currentModelData.dimensions) {
+             const d = window.currentModelData.dimensions;
+             const c = window.currentModelData.color || '#FFFFFF';
+             const p = window.currentModelData.product_type || 'shelf';
+             apiMessages.push({
+                 role: 'system',
+                 content: `URGENT SYSTEM INSTRUCTION: The current model is ${p} (W:${d.width}, L:${d.length}, H:${d.height}, Color: ${c}). Apply the user's modification to these exact parameters and YOU MUST OUTPUT A NEW \`\`\`json BLOCK. Do not just confirm with text.`
+             });
+         }
+
+         // Push the CLEAN original text to the global history (shown in UI / saved).
          messages.push({ role: 'user', content: userText });
 
          const bubble = createBotBubble();
@@ -1949,7 +2022,7 @@
 
          try {
 
-             const response = await callBackendAPI(userText, bubble);
+             const response = await callBackendAPI(apiMessages, bubble);
 
 
 
@@ -2122,6 +2195,16 @@
                     const c = payload.color || '#FFFFFF';
                     const p = payload.product_type || 'shelf';
                     messages[0].content = systemPrompt + `\n\n[สถานะโมเดลปัจจุบัน: ผู้ใช้กำลังดู ${p} ขนาด กว้าง:${d.width}, ยาว:${d.length}, สูง:${d.height} สี:${c}]`;
+
+                    // Store current model params so callBackendAPI can inject them as
+                    // a hidden instruction on every follow-up request.
+                    window.currentModelParams = {
+                        product_type: p,
+                        width: d.width,
+                        length: d.length,
+                        height: d.height,
+                        color: c
+                    };
                 }
 
                 updateEngineeringReport(modelData, payload);

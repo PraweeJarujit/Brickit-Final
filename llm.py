@@ -5,6 +5,8 @@ WITH SUPABASE INTEGRATION
 """
 import httpx
 import json
+import hashlib
+import base64
 from datetime import datetime, timedelta, timezone
 from typing import List
 from fastapi import FastAPI, HTTPException, Depends, status, Request
@@ -127,6 +129,18 @@ SYSTEM_PROMPT = """คุณคือ BrickBot ผู้ช่วยออกแ
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
+def _prehash_password(password: str) -> str:
+    """SHA-256 pre-hash so any-length password fits bcrypt's 72-byte limit.
+    The base64-encoded SHA-256 digest is always 44 bytes — well within bcrypt's limit."""
+    digest = hashlib.sha256(password.encode("utf-8")).digest()
+    return base64.b64encode(digest).decode("utf-8")
+
+def get_password_hash(password: str) -> str:
+    return pwd_context.hash(_prehash_password(password))
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return pwd_context.verify(_prehash_password(plain), hashed)
+
 # --- Pydantic Models ---
 class UserCreate(BaseModel):
     username: str
@@ -191,7 +205,46 @@ def _do_seed(db: Session):
     ]
     
     db.add_all(samples)
-    db.commit()
+    
+    # Seed BrickInventory with strict color system (6 factory colors x 6 part types)
+    if db.query(models.BrickInventory).count() == 0:
+        # 6 approved factory colors
+        factory_colors = [
+            {"hex": "#FFFFFF", "name": "Snow White"},
+            {"hex": "#3B3B3B", "name": "Into the Night"},
+            {"hex": "#C87063", "name": "Terracotta"},
+            {"hex": "#F3CD71", "name": "Buttercup Cream"},
+            {"hex": "#AEB575", "name": "Solid Mat"},
+            {"hex": "#9BA2B3", "name": "Blue Piramid"},
+        ]
+        
+        # 6 basic part IDs with their names
+        part_types = [
+            {"id": "01", "name": "BRICKIT_01_corebrick_2x2x2_connector"},
+            {"id": "02", "name": "BRICKIT_02_corebrick_2x2x2_adapter"},
+            {"id": "03", "name": "BRICKIT_03_corebrick_2x2x4_1"},
+            {"id": "07", "name": "BRICKIT_07_Beam_2x8x2_connecttor"},
+            {"id": "08", "name": "BRICKIT_08_Beam_2x8x2_adapter"},
+            {"id": "10", "name": "BRICKIT_10_Beam_8x8x2"},
+        ]
+        
+        brick_inventory = []
+        for part in part_types:
+            for color in factory_colors:
+                brick_inventory.append(models.BrickInventory(
+                    part_id=part["id"],
+                    part_name=part["name"],
+                    color_hex=color["hex"],
+                    color_name=color["name"],
+                    stock_quantity=5000,  # Starting inventory
+                    reserved_quantity=0,
+                    low_stock_threshold=500
+                ))
+        
+        db.add_all(brick_inventory)
+        db.commit()
+        print(f"✅ Seeded {len(brick_inventory)} brick inventory records (6 colors x 6 parts)")
+    
     return True
 
 
@@ -224,7 +277,7 @@ def forgot_password(request: dict, db: Session = Depends(get_db)):
     new_password = f"temp_{user.username[:3]}123"
     
     # อัปเดตรหัสผ่านใหม่
-    user.hashed_password = pwd_context.hash(new_password)
+    user.hashed_password = get_password_hash(new_password)
     db.commit()
     
     return {"password": new_password, "message": "รหัสผ่านถูกรีเซ็ตแล้ว"}
@@ -380,7 +433,7 @@ async def register(user: UserCreate, db: Session = Depends(get_db)):
             raise HTTPException(status_code=400, detail="Username or email already registered")
         
         # Create new user in local database
-        hashed_password = pwd_context.hash(user.password)
+        hashed_password = get_password_hash(user.password)
         db_user = models.User(
             username=user.username,
             email=user.email,
@@ -428,7 +481,7 @@ async def login(user: UserLogin, db: Session = Depends(get_db)):
         (models.User.username == user.username) | (models.User.email == user.username)
     ).first()
     
-    if not db_user or not pwd_context.verify(user.password, db_user.hashed_password):
+    if not db_user or not verify_password(user.password, db_user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     return {
